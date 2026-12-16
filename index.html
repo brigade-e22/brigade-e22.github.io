@@ -1070,8 +1070,9 @@ async function push(){if(ROLE!=='el'||!S.cloud?.d)return;if(pushing){schedPush()
  }catch(e){const m=msgErr(e);if(m===ERR['Dossier introuvable']){S.cloud=null;persist();toast('Ton dossier en ligne n\'est plus relié à cet appareil (ouvert sur un autre appareil ou retiré par ton professeur). Ton travail reste ici.')}else cl.err=navigator.onLine?m:ERR['hors ligne']}
  finally{pushing=false;renderCloud()}}
 addEventListener('online',()=>schedPush());
-async function rejoindre(){const code=$('#cl-code').value.trim();if(!code){toast('Écris le code classe donné par ton professeur');return}
- if(!codeOf()){toast('Écris d\'abord ton code élève dans le profil ci-dessous');$('#p-code').focus();return}
+async function rejoindre(){const code=$('#cl-code').value.trim();if(!code){toast('Écris le code classe donné par ton professeur');$('#cl-code').focus();return}
+ const me=($('#cl-me')?.value||'').trim().toUpperCase();if(me&&me!==codeOf()){S.p.code=me;persist();const pc=$('#p-code');if(pc)pc.value=me}
+ if(!codeOf()){toast('Écris ton code élève (donné par ton professeur)');($('#cl-me')||$('#p-code')).focus();return}
  $('#cl-go').disabled=true;
  try{const c=await sb();await sessionEleve(c);const x=await c.rpc('rejoindre_classe',{code_classe:code,prenom:'',nom:codeOf(),bac:BAC});if(x.error)throw x.error;
   const d=x.data[0];S.cloud={d:d.dossier,code:d.code_perso,classe:d.classe,up:{},since:Date.now()};persist();renderCloud();toast('Bienvenue dans la classe '+d.classe+' !');push()}
@@ -1100,6 +1101,7 @@ function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');
  :`<h3 style="margin-top:0">Rejoindre ma classe en ligne</h3>
   <p style="margin-top:0">Ton professeur te donne un <b>code classe</b>. Ensuite, ton dossier et tes photos lui sont envoyés tout seuls, et tu reçois ses commentaires ici.</p>
   <label for="cl-code">Code classe</label><input id="cl-code" autocomplete="off" autocapitalize="characters" placeholder="Ex. K7P2QX" value="${esc(CODE_URL)}" style="max-width:220px;text-transform:uppercase">
+  <label for="cl-me">Mon code élève <small>— donné par ton professeur (pas ton nom)</small></label><input id="cl-me" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Ex. C07" value="${esc(codeOf())}" style="max-width:220px;text-transform:uppercase">
   <p class="hint">Seuls ton code élève, ton bac et ton travail sont envoyés. Jamais ton nom.</p>
   <div class="row" style="margin-top:10px"><button id="cl-go">Rejoindre la classe</button></div>
   <details style="margin-top:12px"><summary>J'ai déjà un code personnel (je change d'appareil)</summary>
@@ -1127,9 +1129,11 @@ async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p 
  const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Ma classe en ligne</h3><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
   ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td>${n(k.id)}</td><td><button class="ghost sm" data-klien="${esc(k.code)}">Copier le lien élève</button> <button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button></td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
-  <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Recevoir les dossiers</button><button class="ghost sm" id="kc-inv">Inviter un professeur</button></div>
-  <p class="hint" id="kc-msg">Les élèves entrent le code dans Mon profil → « Rejoindre ma classe en ligne ».</p>`;
+  <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Actualiser maintenant</button><button class="ghost sm" id="kc-inv">Inviter un professeur</button></div>
+  <p class="hint" id="kc-msg">Les dossiers de vos élèves arrivent tout seuls ici (mise à jour automatique chaque minute).</p>`;
  $('#kc-out').onclick=logout;
+ if(load&&KC.classes.length)setTimeout(()=>{if($('#kc-get')&&!$('#kc-get').disabled)recevoir()},50);
+ if(!KC.tick)KC.tick=setInterval(()=>{if(!document.hidden&&KC.prof&&KC.classes.length&&$('#kc-get')&&!$('#kc-get').disabled)recevoir()},60000);
  $('#kc-new').onclick=async()=>{const nom=$('#kc-nom').value.trim();if(!nom){toast('Donnez un nom à la classe');return}try{const c=await sb();const x=await c.rpc('creer_classe',{nom});if(x.error)throw x.error;toast('Classe créée : code '+x.data[0].code);renderKC(true)}catch(e){toast(msgErr(e))}};
  $('#kc-get').onclick=recevoir;$$('[data-klien]').forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+'?classe='+b.dataset.klien;const done=()=>toast('Lien élève copié : les élèves n\'auront plus qu\'à écrire leur code élève');(navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt('Lien pour les élèves de cette classe :',u)):prompt('Lien pour les élèves de cette classe :',u))});$('#kc-inv').onclick=()=>{const u=LIEN_INVITE;const done=()=>toast('Lien d\'invitation copié : collez-le dans un message à votre collègue');(navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt('Lien à envoyer à votre collègue :',u)):prompt('Lien à envoyer à votre collègue :',u))};
  let arm=null;$$('[data-kdel]').forEach(b=>b.onclick=async()=>{if(arm!==b){arm=b;b.textContent='Confirmer : effacer la classe et tous ses dossiers en ligne';return}
