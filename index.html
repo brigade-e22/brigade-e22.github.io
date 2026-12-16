@@ -445,7 +445,7 @@ footer.site a{color:var(--wine);font-weight:600}
    <div class="row" style="margin-top:10px"><button id="k-add">Ajouter à ma classe</button><label class="btn ghost sm" for="k-file">Ouvrir des fichiers</label><input type="file" id="k-file" multiple accept=".json,.txt,application/json,text/plain" hidden></div>
   </div>
  </div>
- <div class="row" style="margin:24px 0 6px;justify-content:space-between"><h3 id="k-count" style="margin:0"></h3><input id="k-q" type="search" placeholder="Rechercher un code" aria-label="Rechercher un code élève" style="max-width:280px"></div>
+ <div class="row" style="margin:24px 0 6px;justify-content:space-between"><h3 id="k-count" style="margin:0"></h3><div class="row" style="gap:8px"><select id="k-f" aria-label="Filtrer par classe" style="max-width:220px"><option value="">Toutes mes classes</option></select><input id="k-q" type="search" placeholder="Rechercher un code" aria-label="Rechercher un code élève" style="max-width:220px"></div></div>
  <div class="scroll"><table class="stack" id="k-tab"><thead><tr><th>Code élève</th><th>Classe</th><th>Pôle 1</th><th>Pôle 2</th><th>Pôle 5</th><th>Pôle 3</th><th>Pôle 4</th><th>Photos</th><th>Reçu le</th><th></th></tr></thead><tbody></tbody></table></div>
  <p class="hint">Chaque fiche est notée sur 12 points de vérification (compétence choisie, description détaillée, chiffres, vocabulaire, auto-évaluation, annexes…). Vert : prête à relire. Jaune : en cours.</p>
  <div class="row"><button class="ghost sm" id="k-demo">Ajouter un élève d'exemple pour tester</button><button class="ghost sm" id="k-clear">Effacer toute la classe</button></div>
@@ -986,9 +986,11 @@ $('#k-add').onclick=async()=>{const t=$('#k-paste').value.trim();if(!t){toast('C
 $('#k-file').onchange=async e=>{for(const f of e.target.files)await addStudent(await f.text(),true);toast(e.target.files.length+' fichier(s) importé(s)');e.target.value=''};
 $('#k-q').oninput=()=>renderClass();
 function renderClass(){
- const q=$('#k-q').value.toLowerCase();const list=CLASS.filter(x=>x.nom.toLowerCase().includes(q));
- $('#k-count').textContent=CLASS.length?`${CLASS.length} élève${CLASS.length>1?'s':''}`:'Aucun élève pour l\'instant';
- $('#k-tab tbody').innerHTML=list.length?list.map(x=>`<tr><td><b>${esc(x.nom)}</b></td><td>${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</td>${x.st.f.map((f,i)=>{const a=audit(f),s=state(f),av=x.rev?.fiches?.[i]?.avis;return`<td><span class="pill ${s}">${a.score}/12</span>${av?`<br><span class="hint">${esc(AVIS[av])}</span>`:''}</td>`}).join('')}<td>${x.st.f.reduce((n,f)=>n+(f.imgs||[]).length,0)}${x.st.f.some(f=>(f.imgs||[]).length&&!f.autor)?'<br><span class="hint" style="color:var(--bad)">accord non confirmé</span>':''}</td><td>${esc(x.date)}</td><td><button class="sm" data-open="${esc(x.uid)}">Relire</button> <button class="ghost sm" data-rm="${esc(x.uid)}">Retirer</button></td></tr>`).join(''):`<tr><td colspan="10" class="muted">${CLASS.length?'Aucun élève ne correspond.':'Collez le dossier d\'un élève ci-dessus, ou ajoutez l\'élève d\'exemple pour tester.'}</td></tr>`;
+ const q=$('#k-q').value.toLowerCase(),fs=$('#k-f');const cls=[...new Set(CLASS.map(x=>x.cn).filter(Boolean))].sort();
+ const fv=cls.includes(fs.value)?fs.value:'';fs.innerHTML='<option value="">Toutes mes classes</option>'+cls.map(c=>`<option ${c===fv?'selected':''}>${esc(c)}</option>`).join('');fs.hidden=cls.length<2;
+ const list=CLASS.filter(x=>x.nom.toLowerCase().includes(q)&&(!fv||x.cn===fv));
+ $('#k-count').textContent=CLASS.length?`${list.length} élève${list.length>1?'s':''}${fv?' · '+fv:''}`:'Aucun élève pour l\'instant';
+ $('#k-tab tbody').innerHTML=list.length?list.map(x=>`<tr><td><b>${esc(x.nom)}</b></td><td>${x.cn?'<b>'+esc(x.cn)+'</b><br>':''}${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</td>${x.st.f.map((f,i)=>{const a=audit(f),s=state(f),av=x.rev?.fiches?.[i]?.avis;return`<td><span class="pill ${s}">${a.score}/12</span>${av?`<br><span class="hint">${esc(AVIS[av])}</span>`:''}</td>`}).join('')}<td>${x.st.f.reduce((n,f)=>n+(f.imgs||[]).length,0)}${x.st.f.some(f=>(f.imgs||[]).length&&!f.autor)?'<br><span class="hint" style="color:var(--bad)">accord non confirmé</span>':''}</td><td>${esc(x.date)}</td><td><button class="sm" data-open="${esc(x.uid)}">Relire</button> <button class="ghost sm" data-rm="${esc(x.uid)}">Retirer</button></td></tr>`).join(''):`<tr><td colspan="10" class="muted">${CLASS.length?'Aucun élève ne correspond.':'Collez le dossier d\'un élève ci-dessus, ou ajoutez l\'élève d\'exemple pour tester.'}</td></tr>`;
  $$('[data-open]').forEach(b=>b.onclick=()=>{kSel=b.dataset.open;location.hash='corriger'});
  let arm=null;$$('[data-rm]').forEach(b=>b.onclick=async()=>{const u=b.dataset.rm,on=CLASS.find(x=>x.uid===u)?.cloud;if(arm!==b){arm=b;b.textContent=on?'Confirmer : effacer aussi en ligne':'Confirmer';return}
  if(on){try{const c=await sb();const x=await c.from('dossiers').delete().eq('id',u);if(x.error)throw x.error}catch(er){toast(msgErr(er));return}}CLASS=CLASS.filter(x=>x.uid!==u);for(const k in IMG)if(k.startsWith('k:'+u+':'))delImg(k);saveClass();renderClass();toast('Élève retiré')});
@@ -997,7 +999,7 @@ const LV=['','Insuffisant','Fragile','Satisfaisant','Très satisfaisant'];
 function renderCorr(){
  const has=CLASS.length>0;$('#k-none').hidden=has;$('#k-two').hidden=!has;if(!has)return;
  if(!CLASS.find(x=>x.uid===kSel))kSel=CLASS[0].uid;
- $('#k-sel').innerHTML=CLASS.map(x=>`<option value="${esc(x.uid)}" ${x.uid===kSel?'selected':''}>${esc(x.nom)} · ${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</option>`).join('');
+ $('#k-sel').innerHTML=CLASS.map(x=>`<option value="${esc(x.uid)}" ${x.uid===kSel?'selected':''}>${x.cn?esc(x.cn)+' · ':''}${esc(x.nom)} · ${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</option>`).join('');
  const e=CLASS.find(x=>x.uid===kSel),rv=e.rev;rv.fiches??=[{},{},{},{},{}];rv.grille??={};
  mountDoc(e.st,imFor(e.uid),'kp','#k-doc','#k-nav','#k-info');
  $('#k-rev').innerHTML=`<h3>Mon retour à l'élève ${esc(e.nom)}</h3>
@@ -1026,7 +1028,7 @@ function renderCorr(){
   ev.target.disabled=true;try{const c=await sb();const x=await c.rpc('envoyer_retour',{d:e.uid,retour:mkRetour(e,rv,g,d0)});if(x.error)throw x.error;toast('Retour envoyé à l\'élève '+e.nom)}catch(er){toast(msgErr(er))}ev.target.disabled=false};
  if($('#kr-code'))$('#kr-code').onclick=async()=>{try{const c=await sb();const x=await c.rpc('nouveau_code',{d:e.uid});if(x.error)throw x.error;$('#kr-code-v').textContent=x.data}catch(er){toast(msgErr(er))}};
 }
-$('#k-sel').onchange=e=>{kSel=e.target.value;renderCorr()};
+$('#k-sel').onchange=e=>{kSel=e.target.value;renderCorr()};$('#k-f').onchange=renderClass;
 $('#k-demo').onclick=()=>{const st=fresh();st.uid='exemple';
  Object.assign(st.p,{code:'EX-01',classe:'Première',session:'2028',cursus:'Après une 3e générale, j\'ai choisi la cuisine parce que j\'aime cuisiner avec ma grand-mère depuis petit. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et une cuisine centrale.',projet:'Je souhaite faire une mention complémentaire en pâtisserie puis travailler en saison à la montagne.'});
  st.ent=[{nom:'Le Bistrot des Halles',type:'Brasserie traditionnelle',pfmp:'PFMP 2',couverts:'80'}];
@@ -1118,7 +1120,7 @@ async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p 
   $('#kc-in').onclick=()=>go(false);$('#kc-up').onclick=()=>go(true);$('#kc-pw').onkeydown=e=>{if(e.key==='Enter')go(false)};return}
  const out=`<button class="ghost sm" id="kc-out">Se déconnecter</button>`;
  if(!KC.prof){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Préparation de votre espace professeur…</p><div class="row">${out}</div>`;$('#kc-out').onclick=logout;
-  try{const c=await sb();const x=await c.rpc('devenir_prof',{code:''});if(x.error)throw x.error;if(!KC.autoAct){KC.autoAct=1;toast('Espace professeur prêt');return renderKC(true)}}catch(e){toast(msgErr(e))}
+  try{const c=await sb();const x=await c.rpc('devenir_prof',{code:''});if(x.error)throw x.error;if(!KC.autoAct){KC.autoAct=1;toast('Espace professeur prêt');return renderKC(true)}}catch(e){if(/fkey|not found|JWT|session/i.test(e?.message||'')){try{const c=await sb();await c.auth.signOut()}catch{}toast('Session expirée : reconnectez-vous');return renderKC(true)}toast(msgErr(e))}
   box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Votre espace professeur n'a pas pu être préparé. Vérifiez votre connexion internet puis rechargez la page.</p><div class="row">${out}</div>`;$('#kc-out').onclick=logout;return}
  const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Ma classe en ligne</h3><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
@@ -1136,7 +1138,7 @@ async function recevoir(){const b=$('#kc-get');b.disabled=true;$('#kc-msg').text
   const ph=await c.from('photos').select('dossier_id,img_id');if(ph.error)throw ph.error;
   let nb=0,np=0;
   for(const r of q.data){const st=r.etat?.f&&r.etat?.p?r.etat:Object.assign(fresh(),{p:{code:r.nom||'',bac:r.bac||'Cuisine',classe:''}});st.uid=r.id;
-   const old=CLASS.find(x=>x.uid===r.id);const e={uid:r.id,cloud:1,cl:r.classe_id,nom:codeOf(st)||String(r.nom||'').toUpperCase()||'Sans code',classe:st.p.classe||'',date:hm(r.maj),st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
+   const old=CLASS.find(x=>x.uid===r.id);const e={uid:r.id,cloud:1,cl:r.classe_id,cn:(KC.classes||[]).find(k=>k.id===r.classe_id)?.nom||old?.cn||'',nom:codeOf(st)||String(r.nom||'').toUpperCase()||'Sans code',classe:st.p.classe||'',date:hm(r.maj),st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
    if(old)Object.assign(old,e);else CLASS.push(e);nb++}
   for(const p of ph.data){const k='k:'+p.dossier_id+':'+p.img_id;if(IMG[k])continue;const x=await c.from('photos').select('data').eq('dossier_id',p.dossier_id).eq('img_id',p.img_id).single();if(!x.error){await putImg(k,x.data.data);np++}}
   const ids=new Set(q.data.map(r=>r.id));const gone=CLASS.filter(x=>x.cloud&&!ids.has(x.uid)).map(x=>x.uid);CLASS=CLASS.filter(x=>!gone.includes(x.uid));
