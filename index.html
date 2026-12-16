@@ -503,13 +503,14 @@ footer.site a{color:var(--wine);font-weight:600}
 <!-- ===================== CONFIDENTIALITÉ ===================== -->
 <section data-v="confidentialite" class="band"><div class="wrap">
  <h2>Confidentialité</h2>
- <p><b>L'application ne demande et n'enregistre aucune information personnelle.</b> Pas de nom, pas de prénom, pas d'adresse e-mail, pas de numéro de téléphone, pas d'établissement. Chaque élève est reconnu seulement par un <b>code élève</b> donné par son professeur.</p>
+ <p><b>L'application ne demande et n'enregistre aucune information personnelle.</b> Pas de nom, pas de prénom, pas d'adresse e-mail, pas de numéro de téléphone, pas de nom de lycée. Chaque élève est reconnu seulement par un <b>code élève</b> donné par son professeur.</p>
  <div class="g2" style="align-items:start">
   <div class="card">
    <h3>Pour l'élève</h3>
    <ul>
     <li><b>Ton code élève</b> remplace ton nom partout. Seul ton professeur sait à qui il correspond.</li>
     <li><b>N'écris jamais</b> ton nom, ton prénom ou celui d'une autre personne dans tes textes.</li>
+    <li><b>Tes entreprises :</b> leurs informations publiques (nom, adresse, type, SIREN, labels, horaires…) peuvent figurer dans ton dossier, car elles sont consultables sur internet. Pour ton tuteur, indique seulement sa fonction (ex. chef de cuisine), pas son nom.</li>
     <li><b>Photos :</b> on ne doit reconnaître personne (pas de visage) et aucun nom ne doit apparaître (client, salarié, élève). Demande l'accord de ton tuteur avant de photographier un document de l'entreprise.</li>
     <li><b>Où va ton travail :</b> il est gardé sur ton appareil. Si tu rejoins ta classe en ligne, il est aussi envoyé à ton professeur (serveur en France), avec ton code élève, jamais ton nom.</li>
     <li><b>Ton code personnel</b> (donné quand tu rejoins la classe) sert à retrouver ton dossier sur un autre appareil. Ne le donne à personne.</li>
@@ -1046,9 +1047,10 @@ $('#k-demo').onclick=()=>{const st=fresh();st.uid='exemple';
 /* ---------- Classe en ligne (Supabase, serveur à Paris) ---------- */
 const SB_URL='https://eiymyfwqcxwilkxftjpu.supabase.co',SB_KEY='sb_publishable_edHwVX2VSctSWnT0Zli_gQ_9lE-_aZ_';
 let SBP=null;
+const INVITE=new URLSearchParams(location.search).has('invite'),LIEN_INVITE=location.origin+location.pathname+'?invite',CODE_URL=(new URLSearchParams(location.search).get('classe')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 function sb(){return SBP??=loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js').then(()=>supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'dossierE22.auth.'+ROLE,persistSession:true,autoRefreshToken:true}})).catch(e=>{SBP=null;throw new Error('hors ligne')})}
 const ERR={'Code classe inconnu':'Ce code classe n\'existe pas. Vérifie-le avec ton professeur.','Code personnel incorrect':'Ce code personnel est incorrect.','Code professeur incorrect':'Code professeur incorrect.','Dossier introuvable':'Ce dossier n\'existe plus en ligne.','Invalid login credentials':'E-mail ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet e-mail : connectez-vous.','hors ligne':'Pas de connexion internet.','Failed to fetch':'Pas de connexion internet.','Trop de dossiers sur cet appareil':'Trop de dossiers créés sur cet appareil.'};
-const msgErr=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Password should be/i.test(m))return 'Mot de passe trop court (6 caractères minimum).';return 'Erreur : '+m};
+const msgErr=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Password should be/i.test(m))return 'Mot de passe trop court (8 caractères minimum).';if(/invalid format|validate email|email address.*invalid/i.test(m))return 'Adresse e-mail incorrecte : vérifiez-la.';if(/rate limit|too many|over_request/i.test(m))return 'Trop d\'essais en peu de temps : attendez quelques minutes puis réessayez.';if(/Email not confirmed/i.test(m))return 'E-mail pas encore confirmé.';if(/weak|pwned/i.test(m))return 'Mot de passe trop simple : ajoutez des chiffres et des lettres.';return 'Erreur : '+m};
 const hm=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const imgIds=()=>[...new Set([S.p.ill,...S.f.flatMap(f=>f.imgs.map(m=>m.id))].filter(Boolean))];
 
@@ -1097,7 +1099,7 @@ function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');
   <div class="row"><button class="sm" id="cl-now">Envoyer maintenant</button><button class="ghost sm" id="cl-quit">Effacer mon dossier en ligne</button></div>`
  :`<h3 style="margin-top:0">Rejoindre ma classe en ligne</h3>
   <p style="margin-top:0">Ton professeur te donne un <b>code classe</b>. Ensuite, ton dossier et tes photos lui sont envoyés tout seuls, et tu reçois ses commentaires ici.</p>
-  <label for="cl-code">Code classe</label><input id="cl-code" autocomplete="off" autocapitalize="characters" placeholder="Ex. K7P2QX" style="max-width:220px;text-transform:uppercase">
+  <label for="cl-code">Code classe</label><input id="cl-code" autocomplete="off" autocapitalize="characters" placeholder="Ex. K7P2QX" value="${esc(CODE_URL)}" style="max-width:220px;text-transform:uppercase">
   <p class="hint">Seuls ton code élève, ton bac et ton travail sont envoyés. Jamais ton nom.</p>
   <div class="row" style="margin-top:10px"><button id="cl-go">Rejoindre la classe</button></div>
   <details style="margin-top:12px"><summary>J'ai déjà un code personnel (je change d'appareil)</summary>
@@ -1111,25 +1113,25 @@ async function profEtat(){const c=await sb();const{data}=await c.auth.getSession
  if(KC.user){const p=await c.from('profs').select('user_id');KC.prof=!!p.data?.length;if(KC.prof){const k=await c.from('classes').select('id,code,nom,created_at').order('created_at');KC.classes=k.data||[]}}}
 async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p class="muted">Connexion à la classe en ligne…</p>';try{await profEtat()}catch(e){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p class="cl-ko">${esc(msgErr(e))}</p><button class="sm" id="kc-retry">Réessayer</button>`;$('#kc-retry').onclick=()=>renderKC(true);return}}
  if(!KC.user){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3>
-  <p style="margin-top:0">Connectez-vous pour recevoir automatiquement les dossiers de vos élèves et leur renvoyer vos commentaires.</p>
-  <div class="g2"><div><label for="kc-mail">E-mail</label><input id="kc-mail" type="email" autocomplete="username"></div><div><label for="kc-pw">Mot de passe</label><input id="kc-pw" type="password" autocomplete="current-password"></div></div>
-  <div class="row" style="margin-top:10px"><button id="kc-in">Se connecter</button><button class="ghost sm" id="kc-up">Créer mon compte professeur</button></div>
+  ${INVITE?'<p class="tip" style="margin-top:0"><b>Vous êtes invité(e) à utiliser le dossier E22.</b> Créez votre compte professeur en 1 minute : votre e-mail et un mot de passe de votre choix, puis « Créer mon compte professeur ». Aucun code n\'est demandé.</p>':'<p style="margin-top:0">Connectez-vous pour recevoir automatiquement les dossiers de vos élèves et leur renvoyer vos commentaires.</p>'}
+  <div class="g2"><div><label for="kc-mail">E-mail</label><input id="kc-mail" type="email" autocomplete="username"></div><div><label for="kc-pw">Mot de passe</label><input id="kc-pw" type="password" autocomplete="${INVITE?'new-password':'current-password'}"></div></div>
+  <div class="row" style="margin-top:10px">${INVITE?'<button id="kc-up">Créer mon compte professeur</button><button class="ghost sm" id="kc-in">J\'ai déjà un compte : se connecter</button>':'<button id="kc-in">Se connecter</button><button class="ghost sm" id="kc-up">Créer mon compte professeur</button>'}</div>
   <p class="hint">Utilisez votre adresse e-mail (personnelle ou académique). Le mot de passe doit faire au moins 8 caractères.</p>`;
   const go=async up=>{const email=$('#kc-mail').value.trim(),password=$('#kc-pw').value;if(!email||!password){toast('E-mail et mot de passe');return}if(up&&password.length<8){toast('Mot de passe : 8 caractères minimum');return}
-   try{const c=await sb();const x=up?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});if(x.error)throw x.error;if(up&&!x.data.session){toast('Compte créé : confirmez votre e-mail puis connectez-vous');return}renderKC(true)}catch(e){toast(msgErr(e))}};
-  $('#kc-in').onclick=()=>go(false);$('#kc-up').onclick=()=>go(true);$('#kc-pw').onkeydown=e=>{if(e.key==='Enter')go(false)};return}
+   try{const c=await sb();let x=up?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});if(up&&x.error&&/already registered/i.test(x.error.message)){const y=await c.auth.signInWithPassword({email,password});if(!y.error){x=y;up=false;toast('Vous aviez déjà un compte : vous êtes connecté(e)')}}if(x.error)throw x.error;if(up&&x.data.session)toast('Compte créé, bienvenue !');if(up&&!x.data.session){toast('Compte créé : confirmez votre e-mail puis connectez-vous');return}renderKC(true)}catch(e){toast(msgErr(e))}};
+  $('#kc-in').onclick=()=>go(false);$('#kc-up').onclick=()=>go(true);$('#kc-pw').onkeydown=e=>{if(e.key==='Enter')go(INVITE)};return}
  const out=`<button class="ghost sm" id="kc-out">Se déconnecter</button>`;
  if(!KC.prof){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Préparation de votre espace professeur…</p><div class="row">${out}</div>`;$('#kc-out').onclick=logout;
   try{const c=await sb();const x=await c.rpc('devenir_prof',{code:''});if(x.error)throw x.error;if(!KC.autoAct){KC.autoAct=1;toast('Espace professeur prêt');return renderKC(true)}}catch(e){if(/fkey|not found|JWT|session/i.test(e?.message||'')){try{const c=await sb();await c.auth.signOut()}catch{}toast('Session expirée : reconnectez-vous');return renderKC(true)}toast(msgErr(e))}
   box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Votre espace professeur n'a pas pu être préparé. Vérifiez votre connexion internet puis rechargez la page.</p><div class="row">${out}</div>`;$('#kc-out').onclick=logout;return}
  const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Ma classe en ligne</h3><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
-  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td>${n(k.id)}</td><td><button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button></td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
-  <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Recevoir les dossiers</button></div>
+  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td>${n(k.id)}</td><td><button class="ghost sm" data-klien="${esc(k.code)}">Copier le lien élève</button> <button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button></td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
+  <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Recevoir les dossiers</button><button class="ghost sm" id="kc-inv">Inviter un professeur</button></div>
   <p class="hint" id="kc-msg">Les élèves entrent le code dans Mon profil → « Rejoindre ma classe en ligne ».</p>`;
  $('#kc-out').onclick=logout;
  $('#kc-new').onclick=async()=>{const nom=$('#kc-nom').value.trim();if(!nom){toast('Donnez un nom à la classe');return}try{const c=await sb();const x=await c.rpc('creer_classe',{nom});if(x.error)throw x.error;toast('Classe créée : code '+x.data[0].code);renderKC(true)}catch(e){toast(msgErr(e))}};
- $('#kc-get').onclick=recevoir;
+ $('#kc-get').onclick=recevoir;$$('[data-klien]').forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+'?classe='+b.dataset.klien;const done=()=>toast('Lien élève copié : les élèves n\'auront plus qu\'à écrire leur code élève');(navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt('Lien pour les élèves de cette classe :',u)):prompt('Lien pour les élèves de cette classe :',u))});$('#kc-inv').onclick=()=>{const u=LIEN_INVITE;const done=()=>toast('Lien d\'invitation copié : collez-le dans un message à votre collègue');(navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt('Lien à envoyer à votre collègue :',u)):prompt('Lien à envoyer à votre collègue :',u))};
  let arm=null;$$('[data-kdel]').forEach(b=>b.onclick=async()=>{if(arm!==b){arm=b;b.textContent='Confirmer : effacer la classe et tous ses dossiers en ligne';return}
   try{const c=await sb();const x=await c.from('classes').delete().eq('id',b.dataset.kdel);if(x.error)throw x.error;const gone=CLASS.filter(y=>y.cl===b.dataset.kdel).map(y=>y.uid);CLASS=CLASS.filter(y=>!gone.includes(y.uid));for(const k in IMG)if(gone.some(u=>k.startsWith('k:'+u+':')))delImg(k);saveClass();renderClass();toast('Classe supprimée');renderKC(true)}catch(e){toast(msgErr(e))}})}
 async function logout(){try{const c=await sb();await c.auth.signOut()}catch(e){}renderKC(true)}
@@ -1148,9 +1150,9 @@ async function recevoir(){const b=$('#kc-get');b.disabled=true;$('#kc-msg').text
 
 /* ---------- Rôle et navigation ---------- */
 /* Vue professeur : uniquement par le lien …/dossier-e22/?prof (pas de bouton pour les élèves) */
-const PROF_URL=/[?&]prof\b/.test(location.search);let ROLE=PROF_URL?'prof':'el';try{localStorage.removeItem(RKEY)}catch(e){}
+const PROF_URL=/[?&](prof|invite)\b/.test(location.search);let ROLE=PROF_URL?'prof':'el';try{localStorage.removeItem(RKEY)}catch(e){}
 function setRole(r){ROLE=r;document.body.dataset.role=r;$('#r-el').classList.toggle('on',r==='el');$('#r-prof').classList.toggle('on',r==='prof');head();
- const v=location.hash.slice(1);if((r==='prof')!==PV.includes(v))location.hash=r==='prof'?'classe':'accueil';else route()}
+ const v=location.hash.slice(1);if((r==='prof')!==PV.includes(v))location.hash=r==='prof'?'classe':(CODE_URL&&!S.cloud?'profil':'accueil');else route()}
 $('#r-el').onclick=()=>setRole('el');
 function setBac(b){if(BAC===b)return;S.p.bac=b;save();bind();head();route();toast(b==='CSR'?'Dossier Salle · CSR':'Dossier Cuisine')}
 $('#b-cui').onclick=()=>setBac('Cuisine');$('#b-csr').onclick=()=>setBac('CSR');$('#r-prof').onclick=()=>setRole('prof');
@@ -1162,7 +1164,7 @@ addEventListener('hashchange',()=>{if(ROLE==='el'&&!S.consent&&location.hash!=='
 let clr=false;$('#k-clear').onclick=e=>{if(!CLASS.length)return;if(!clr){clr=true;e.target.textContent='Confirmer : effacer '+CLASS.length+' dossier(s)';setTimeout(()=>{clr=false;e.target.textContent='Effacer toute la classe'},4000);return}
  for(const k in IMG)if(k.startsWith('k:'))delImg(k);CLASS=[];saveClass();renderClass();clr=false;e.target.textContent='Effacer toute la classe';toast('Classe effacée')};
 function route(){
- const h=location.hash.slice(1),list=ROLE==='prof'?PV:EV;const v=list.includes(h)?h:list[0];
+ const h=location.hash.slice(1),list=ROLE==='prof'?PV:EV;const v=list.includes(h)?h:(ROLE==='el'&&CODE_URL&&!S.cloud?'profil':list[0]);
  $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
  $$('#nav a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  ({entreprises:renderEnt,journal:renderJ,fiches:renderF,oral:()=>{renderPlan();renderQA()},export:()=>{buildDoc();renderCloud()},profil:renderCloud,classe:()=>{renderClass();renderKC(!KC.loaded);KC.loaded=1},corriger:renderCorr})[v]?.();
