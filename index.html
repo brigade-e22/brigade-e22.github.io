@@ -93,6 +93,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--wine);min-heig
 .tip{border-left:4px solid var(--saf);padding:8px 14px;background:var(--panel);border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
 .retour{border-left:4px solid var(--wine);background:var(--panel);padding:12px 16px;border-radius:0 12px 12px 0;margin:0 0 16px}
 .retour b{color:var(--wine)}
+#retour-banner{margin-top:16px}#retour-banner .retour{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0}
 .wc{font-size:13px;color:var(--mute);text-align:right;margin-top:2px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
@@ -215,6 +216,7 @@ footer.site a{color:var(--wine);font-weight:600}
 </header>
 
 <main>
+<div id="retour-banner" class="wrap noprint" hidden></div>
 <!-- ===================== ÉLÈVE ===================== -->
 <section data-v="accueil" class="band"><div class="wrap">
  <div class="g2" style="align-items:start">
@@ -471,8 +473,8 @@ footer.site a{color:var(--wine);font-weight:600}
  <div class="steps">
   <div><b>1. Partager</b>Diffusez le lien brigade-e22.forge.apps.education.fr/dossier-e22 (ENT, QR code). Les élèves arrivent directement dans leur vue. Pour vous, ouvrez le lien professeur : brigade-e22.forge.apps.education.fr/dossier-e22/?prof (ne le donnez pas aux élèves). Connectez-vous, créez la classe et écrivez son code au tableau : chaque élève l'entre dans Mon profil.</div>
   <div><b>2. Faire travailler</b>En PFMP : carte d'identité et journal. En classe : rédaction des fiches, photos, vérification automatique.</div>
-  <div><b>3. Relire</b>Les dossiers arrivent tout seuls : cliquez sur « Recevoir les dossiers » dans Suivi de classe, puis relisez page par page et positionnez les critères.</div>
-  <div><b>4. Renvoyer</b>Cliquez sur « Envoyer mon retour à l'élève » : vos commentaires s'affichent dans son application, sur chaque fiche.</div>
+  <div><b>3. Relire</b>Les dossiers arrivent tout seuls dans Suivi de classe (mise à jour chaque minute). Cliquez sur « Relire », puis relisez page par page et positionnez les critères.</div>
+  <div><b>4. Renvoyer</b>Cliquez sur « Envoyer mon retour à l'élève » : l'élève voit un bandeau « Ton professeur t'a répondu » en haut de son application, puis vos commentaires dans « Mon dossier » et sur chaque fiche.</div>
  </div>
  <div class="g2" style="align-items:start">
   <div>
@@ -963,7 +965,11 @@ $('#b-load').onclick=()=>restore($('#b-paste').value);
 $('#b-file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
 let armed=false;$('#b-reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Confirmer : tout effacer';setTimeout(()=>{armed=false;e.target.textContent='Tout effacer'},4000);return}[S.p.ill,...S.f.flatMap(f=>f.imgs.map(m=>m.id))].filter(Boolean).forEach(delImg);S=fresh();save();all();toast('Dossier effacé');armed=false;e.target.textContent='Tout effacer'};
 $('#r-load').onclick=()=>{try{const d=JSON.parse($('#r-paste').value);if(!d.e22retour)throw 0;S.retour=d;save();$('#r-paste').value='';renderRetour();toast('Retour de ton professeur affiché : regarde aussi chaque fiche')}catch(e){toast('Ce n\'est pas un retour de professeur valide')}};
-function renderRetour(){const r=S.retour;$('#x-retour').innerHTML=r?`<div class="retour"><b>Retour de ton professeur du ${esc(r.date)}</b>${r.general?`<p style="margin:4px 0 0;white-space:pre-wrap">${esc(r.general)}</p>`:''}<p class="hint" style="margin:6px 0 0">${r.fiches.map((x,i)=>x.avis?`Fiche ${i+1} : ${esc(AVIS[x.avis])}`:'').filter(Boolean).join(' · ')||'Ouvre chaque fiche pour lire les commentaires.'}</p></div>`:''}
+function retourCle(r){return r?r.date+'|'+JSON.stringify(r).length:''}
+function renderBanner(){const b=$('#retour-banner');if(!b)return;const r=S.retour;const nv=ROLE==='el'&&r&&S.retourVu!==retourCle(r);b.hidden=!nv;b.innerHTML=nv?`<div class="retour"><span><b>📩 Ton professeur t'a répondu</b> (retour du ${esc(r.date)})</span><a class="btn sm" href="#export">Lire son message</a></div>`:''}
+function renderRetour(){const r=S.retour;const fx=r?(r.fiches||[]).map((x,i)=>x&&(x.com||x.avis)?`<li><b>Fiche ${i+1}${S.f?.[i]?' · pôle '+S.f[i].pole:''}${x.avis?' — '+esc(AVIS[x.avis]):''}</b>${x.com?`<br><span style="white-space:pre-wrap">${esc(x.com)}</span>`:''}</li>`:'').join(''):'';
+ $('#x-retour').innerHTML=r?`<div class="retour"><b>📩 Retour de ton professeur du ${esc(r.date)}</b>${r.general?`<p style="margin:6px 0 0;white-space:pre-wrap">${esc(r.general)}</p>`:''}${fx?`<ul style="margin:8px 0 0;padding-left:18px">${fx}</ul>`:''}${!r.general&&!fx?'<p class="hint" style="margin:6px 0 0">Ton professeur a relu ton dossier, sans commentaire écrit.</p>':''}<p class="hint" style="margin:6px 0 0">Tu retrouves aussi chaque commentaire en haut de la fiche concernée, dans « Fiches bilan ».</p></div>`:'';
+ if(r&&location.hash==='#export'&&S.retourVu!==retourCle(r)){S.retourVu=retourCle(r);persist()}renderBanner()}
 
 /* ---------- Espace professeur ---------- */
 let CLASS=[];try{CLASS=JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){}
@@ -1059,17 +1065,18 @@ async function sessionEleve(c){const{data}=await c.auth.getSession();if(data.ses
 let tPush,pushing=false;
 function schedPush(){if(ROLE!=='el'||!S.cloud?.d)return;clearTimeout(tPush);tPush=setTimeout(push,4000)}
 async function push(){if(ROLE!=='el'||!S.cloud?.d)return;if(pushing){schedPush();return}pushing=true;const cl=S.cloud;
- try{const c=await sb();await sessionEleve(c);const{cloud,retour,...etat}=S;
+ try{const c=await sb();await sessionEleve(c);const{cloud,retour,retourVu,...etat}=S;
   const x=await c.rpc('sauver_dossier',{d:cl.d,etat,prenom:'',nom:codeOf(),bac:BAC});if(x.error)throw x.error;
   cl.up??={};const ids=imgIds();
   for(const id of ids)if(!cl.up[id]&&IMG[id]){const u=await c.from('photos').upsert({dossier_id:cl.d,img_id:id,data:IMG[id]});if(u.error)throw u.error;cl.up[id]=1}
   for(const id of Object.keys(cl.up))if(!ids.includes(id)){const u=await c.from('photos').delete().eq('dossier_id',cl.d).eq('img_id',id);if(!u.error)delete cl.up[id]}
   const q=await c.from('dossiers').select('retour').eq('id',cl.d).maybeSingle();
-  if(!q.error&&q.data?.retour&&JSON.stringify(q.data.retour)!==JSON.stringify(S.retour)){S.retour=q.data.retour;renderRetour();toast('Nouveau retour de ton professeur : va dans Mon dossier')}
+  if(!q.error&&q.data?.retour&&JSON.stringify(q.data.retour)!==JSON.stringify(S.retour)){S.retour=q.data.retour;renderRetour();toast('📩 Ton professeur t\'a répondu : clique sur « Lire son message » en haut de la page')}
   cl.sent=Date.now();cl.err='';persist();
  }catch(e){const m=msgErr(e);if(m===ERR['Dossier introuvable']){S.cloud=null;persist();toast('Ton dossier en ligne n\'est plus relié à cet appareil (ouvert sur un autre appareil ou retiré par ton professeur). Ton travail reste ici.')}else cl.err=navigator.onLine?m:ERR['hors ligne']}
  finally{pushing=false;renderCloud()}}
 addEventListener('online',()=>schedPush());
+setInterval(()=>{if(ROLE==='el'&&S.cloud?.d&&!document.hidden)push()},60000);
 async function rejoindre(){const code=$('#cl-code').value.trim();if(!code){toast('Écris le code classe donné par ton professeur');$('#cl-code').focus();return}
  const me=($('#cl-me')?.value||'').trim().toUpperCase();if(me&&me!==codeOf()){S.p.code=me;persist();const pc=$('#p-code');if(pc)pc.value=me}
  if(!codeOf()){toast('Écris ton code élève (donné par ton professeur)');($('#cl-me')||$('#p-code')).focus();return}
@@ -1171,8 +1178,9 @@ function route(){
  const h=location.hash.slice(1),list=ROLE==='prof'?PV:EV;const v=list.includes(h)?h:(ROLE==='el'&&CODE_URL&&!S.cloud?'profil':list[0]);
  $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
  $$('#nav a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- ({entreprises:renderEnt,journal:renderJ,fiches:renderF,oral:()=>{renderPlan();renderQA()},export:()=>{buildDoc();renderCloud()},profil:renderCloud,classe:()=>{renderClass();renderKC(!KC.loaded);KC.loaded=1},corriger:renderCorr})[v]?.();
+ ({entreprises:renderEnt,journal:renderJ,fiches:renderF,oral:()=>{renderPlan();renderQA()},export:()=>{buildDoc();renderCloud();renderRetour()},profil:renderCloud,classe:()=>{renderClass();renderKC(!KC.loaded);KC.loaded=1},corriger:renderCorr})[v]?.();
  $('#nav a[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ renderBanner();
 }
 function all(){bind();wc();head();meter();renderIll();route()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
