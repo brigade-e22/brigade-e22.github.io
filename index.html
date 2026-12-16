@@ -521,7 +521,7 @@ footer.site a{color:var(--wine);font-weight:600}
    <ul>
     <li><b>Donnez à chaque élève un code</b> (ex. C01, C02…) et gardez la correspondance code ↔ élève <b>sur papier ou sur votre poste</b>, jamais dans l'application.</li>
     <li>Les dossiers en ligne ne contiennent que le code élève, le bac et le travail de l'élève.</li>
-    <li>Votre compte professeur (e-mail et mot de passe) ne s'active qu'avec le code professeur.</li>
+    <li>Chaque professeur crée son propre compte (e-mail et mot de passe) et ne voit que les classes qu'il a créées.</li>
     <li>Après l'épreuve, supprimez la classe en ligne : tous les dossiers et toutes les photos sont effacés.</li>
    </ul>
   </div>
@@ -1112,16 +1112,14 @@ async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p 
   <p style="margin-top:0">Connectez-vous pour recevoir automatiquement les dossiers de vos élèves et leur renvoyer vos commentaires.</p>
   <div class="g2"><div><label for="kc-mail">E-mail</label><input id="kc-mail" type="email" autocomplete="username"></div><div><label for="kc-pw">Mot de passe</label><input id="kc-pw" type="password" autocomplete="current-password"></div></div>
   <div class="row" style="margin-top:10px"><button id="kc-in">Se connecter</button><button class="ghost sm" id="kc-up">Créer mon compte professeur</button></div>
-  <p class="hint">Utilisez votre adresse académique. Le mot de passe doit faire au moins 8 caractères.</p>`;
+  <p class="hint">Utilisez votre adresse e-mail (personnelle ou académique). Le mot de passe doit faire au moins 8 caractères.</p>`;
   const go=async up=>{const email=$('#kc-mail').value.trim(),password=$('#kc-pw').value;if(!email||!password){toast('E-mail et mot de passe');return}if(up&&password.length<8){toast('Mot de passe : 8 caractères minimum');return}
    try{const c=await sb();const x=up?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});if(x.error)throw x.error;if(up&&!x.data.session){toast('Compte créé : confirmez votre e-mail puis connectez-vous');return}renderKC(true)}catch(e){toast(msgErr(e))}};
   $('#kc-in').onclick=()=>go(false);$('#kc-up').onclick=()=>go(true);$('#kc-pw').onkeydown=e=>{if(e.key==='Enter')go(false)};return}
  const out=`<button class="ghost sm" id="kc-out">Se déconnecter</button>`;
- if(!KC.prof){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Connecté : ${esc(KC.user.email||'')}. Pour activer votre espace professeur, entrez le <b>code professeur</b> (donné par le responsable de l'application).</p>
-  <label for="kc-pc">Code professeur</label><input id="kc-pc" autocomplete="off" style="max-width:220px;text-transform:uppercase">
-  <div class="row" style="margin-top:10px"><button id="kc-act">Activer</button>${out}</div>`;
-  $('#kc-act').onclick=async()=>{try{const c=await sb();const x=await c.rpc('devenir_prof',{code:$('#kc-pc').value});if(x.error)throw x.error;toast('Espace professeur activé');renderKC(true)}catch(e){toast(msgErr(e))}};
-  $('#kc-out').onclick=logout;return}
+ if(!KC.prof){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Préparation de votre espace professeur…</p><div class="row">${out}</div>`;$('#kc-out').onclick=logout;
+  try{const c=await sb();const x=await c.rpc('devenir_prof',{code:''});if(x.error)throw x.error;if(!KC.autoAct){KC.autoAct=1;toast('Espace professeur prêt');return renderKC(true)}}catch(e){toast(msgErr(e))}
+  box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Votre espace professeur n'a pas pu être préparé. Vérifiez votre connexion internet puis rechargez la page.</p><div class="row">${out}</div>`;$('#kc-out').onclick=logout;return}
  const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Ma classe en ligne</h3><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
   ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td>${n(k.id)}</td><td><button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button></td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
