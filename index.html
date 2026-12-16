@@ -725,7 +725,7 @@ async function addFiles(files,onEach){let ok=0;const ko=[];for(const f of files)
  if(ko.length)toast('Format non lu ('+ko.join(', ')+') : envoie une photo JPG ou PNG, ou fais une capture d\'écran du document');else if(ok)toast(ok>1?ok+' images ajoutées':'Image ajoutée')}
 
 /* ---------- Liaisons formulaire ---------- */
-function bind(root=document){root.querySelectorAll('[data-k]').forEach(el=>{const v=get(el.dataset.k);el.value=v??(el.tagName==='SELECT'?el.value:'');el.oninput=()=>{set(el.dataset.k,el.value);wc();if(el.dataset.k.startsWith('p.'))head()}})}
+function bind(root=document){root.querySelectorAll('[data-k]').forEach(el=>{const v=get(el.dataset.k);el.value=v??(el.tagName==='SELECT'?el.value:'');el.oninput=()=>{if(el.dataset.k==='p.code'&&/^[A-Z0-9]{4}-[A-Z0-9]{6}$/i.test(el.value.trim())){toast('Ça, c\'est ton code secret de récupération. Écris ici le code élève donné par ton professeur (ex. C07).');el.value='';}set(el.dataset.k,el.value);wc();if(el.dataset.k.startsWith('p.'))head()}})}
 function wc(){$$('[data-wc]').forEach(d=>d.textContent=words(get(d.dataset.wc))+' mots')}
 function head(){
  if(ROLE==='prof'){$('#who').textContent='Bac Pro Cuisine et CSR — épreuve E22 · vue professeur';return}
@@ -1167,7 +1167,7 @@ async function push(){if(ROLE!=='el'||!S.cloud?.d)return;if(pushing){schedPush()
   const q=await c.from('dossiers').select('retour').eq('id',cl.d).maybeSingle();
   if(!q.error&&q.data?.retour&&JSON.stringify(q.data.retour)!==JSON.stringify(S.retour)){S.retour=q.data.retour;renderRetour();toast('📩 Ton professeur t\'a répondu : clique sur « Lire son message » en haut de la page')}
   cl.sent=Date.now();cl.err='';persist();
- }catch(e){const m=msgErr(e);if(m===ERR['Dossier introuvable']){S.cloud=null;persist();toast('Ton dossier en ligne n\'est plus relié à cet appareil (ouvert sur un autre appareil ou retiré par ton professeur). Ton travail reste ici.')}else cl.err=navigator.onLine?m:ERR['hors ligne']}
+ }catch(e){const m=msgErr(e);if(m===ERR['Dossier introuvable']||m===ERR['Code personnel incorrect']){S.cloud=null;persist();toast('Ton dossier en ligne n\'est plus relié à cet appareil (ouvert sur un autre appareil ou retiré par ton professeur). Ton travail reste ici.')}else cl.err=navigator.onLine?m:ERR['hors ligne']}
  finally{pushing=false;renderCloud()}}
 addEventListener('online',()=>schedPush());
 setInterval(()=>{if(ROLE==='el'&&S.cloud?.d&&!document.hidden)push()},60000);
@@ -1197,7 +1197,7 @@ function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');
  $('#x-cloud').innerHTML=cl?`Ton dossier est envoyé <b>automatiquement</b> à ton professeur (classe ${esc(cl.classe)}). ${st}`:`Rejoins ta classe en ligne dans <a href="#profil">Mon profil</a> : ton dossier sera envoyé tout seul à ton professeur.`;
  box.innerHTML=cl?`<h3 style="margin-top:0">Ma classe en ligne : ${esc(cl.classe)}</h3>
   <p>${st}</p>
-  <p>Ton code personnel : <span class="codebig">${esc(cl.code)}</span><br><span class="hint">Note-le dans ton carnet. Il sert à retrouver ton dossier sur un autre appareil (téléphone, ordinateur du lycée). Ne le donne à personne.</span></p>
+  <p>Ton code secret de récupération : <span class="codebig">${esc(cl.code)}</span><br><span class="hint">Ce n'est <b>pas</b> ton code élève. Note-le dans ton carnet : il sert seulement à retrouver ton dossier sur un autre appareil (téléphone, ordinateur du lycée). Ne le donne à personne.</span></p>
   <div class="row"><button class="sm" id="cl-now">Envoyer maintenant</button><button class="ghost sm" id="cl-quit">Effacer mon dossier en ligne</button></div>`
  :`<h3 style="margin-top:0">Rejoindre ma classe en ligne</h3>
   <p style="margin-top:0">Ton professeur te donne un <b>code classe</b>. Ensuite, ton dossier et tes photos lui sont envoyés tout seuls, et tu reçois ses commentaires ici.</p>
@@ -1205,8 +1205,8 @@ function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');
   <label for="cl-me">Mon code élève <small>— donné par ton professeur (pas ton nom)</small></label><input id="cl-me" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Ex. C07" value="${esc(codeOf())}" style="max-width:220px;text-transform:uppercase">
   <p class="hint">Seuls ton code élève, ton bac et ton travail sont envoyés. Jamais ton nom.</p>
   <div class="row" style="margin-top:10px"><button id="cl-go">Rejoindre la classe</button></div>
-  <details style="margin-top:12px"><summary>J'ai déjà un code personnel (je change d'appareil)</summary>
-  <label for="cl-perso">Mon code personnel</label><input id="cl-perso" autocomplete="off" placeholder="Ex. AB3D-K7P2QX" style="max-width:240px;text-transform:uppercase">
+  <details style="margin-top:12px"><summary>J'ai déjà un code secret de récupération (je change d'appareil)</summary>
+  <label for="cl-perso">Mon code secret de récupération</label><input id="cl-perso" autocomplete="off" placeholder="Ex. AB3D-K7P2QX" style="max-width:240px;text-transform:uppercase">
   <p class="hint">Attention : le dossier en ligne remplace celui de cet appareil.</p><button class="sm" id="cl-find">Retrouver mon dossier</button></details>`;
  if(cl){$('#cl-now').onclick=()=>{cl.err='';push()};$('#cl-quit').onclick=quitter}else{$('#cl-go').onclick=rejoindre;$('#cl-find').onclick=retrouver}}
 
