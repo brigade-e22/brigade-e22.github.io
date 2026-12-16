@@ -253,7 +253,7 @@ footer.site a{color:var(--wine);font-weight:600}
   <div>
    <h3>Ce que contient ton dossier</h3>
    <ul class="check">
-    <li class="y">Une page de garde : nom, prénom, bac pro, établissement, session, illustration</li>
+    <li class="y">Une page de garde : bac pro, session, illustration (ton nom s'écrit à la main sur la version imprimée)</li>
     <li class="y">Une page de présentation de toi et de ton cursus</li>
     <li class="y">5 fiches bilan de compétences de 2 pages chacune</li>
     <li class="y">Une page de conclusion</li>
@@ -272,13 +272,11 @@ footer.site a{color:var(--wine);font-weight:600}
 <section data-v="profil" class="band"><div class="wrap">
  <div class="card" id="cl-box" style="margin-bottom:22px"></div>
  <h2>Mon profil et mon cursus</h2>
- <p class="muted">Ces informations servent pour la page de garde et la page de présentation de ton dossier.</p>
+ <p class="muted">Aucune information personnelle : tu es reconnu(e) seulement grâce à ton <b>code élève</b>, donné par ton professeur. N'écris jamais ton nom ni ton prénom dans l'application.</p>
  <div class="g2">
-  <div><label for="p-nom">Nom</label><input id="p-nom" data-k="p.nom" autocomplete="family-name"></div>
-  <div><label for="p-prenom">Prénom</label><input id="p-prenom" data-k="p.prenom" autocomplete="given-name"></div>
+  <div style="grid-column:1/-1"><label for="p-code">Mon code élève <small>— donné par ton professeur (pas ton nom)</small></label><input id="p-code" data-k="p.code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Ex. C07" style="max-width:220px;text-transform:uppercase"></div>
   <div><label for="p-bac">Mon bac pro</label><select id="p-bac" data-k="p.bac"><option value="Cuisine">Cuisine</option><option value="CSR">CSR · Commercialisation et services en restauration</option></select></div>
   <div><label for="p-classe">Classe actuelle</label><select id="p-classe" data-k="p.classe"><option>Seconde</option><option>Première</option><option>Terminale</option></select></div>
-  <div><label for="p-etab">Établissement</label><input id="p-etab" data-k="p.etab"></div>
   <div><label for="p-session">Session de l'examen</label><input id="p-session" data-k="p.session" placeholder="ex. 2028"></div>
   <div><label for="p-mode">Mode d'évaluation</label><select id="p-mode" data-k="p.mode"><option value="ccf">CCF (2 situations)</option><option value="ponctuel">Épreuve ponctuelle</option></select></div>
  </div>
@@ -447,8 +445,8 @@ footer.site a{color:var(--wine);font-weight:600}
    <div class="row" style="margin-top:10px"><button id="k-add">Ajouter à ma classe</button><label class="btn ghost sm" for="k-file">Ouvrir des fichiers</label><input type="file" id="k-file" multiple accept=".json,.txt,application/json,text/plain" hidden></div>
   </div>
  </div>
- <div class="row" style="margin:24px 0 6px;justify-content:space-between"><h3 id="k-count" style="margin:0"></h3><input id="k-q" type="search" placeholder="Rechercher un élève" aria-label="Rechercher un élève" style="max-width:280px"></div>
- <div class="scroll"><table class="stack" id="k-tab"><thead><tr><th>Élève</th><th>Classe</th><th>Pôle 1</th><th>Pôle 2</th><th>Pôle 5</th><th>Pôle 3</th><th>Pôle 4</th><th>Photos</th><th>Reçu le</th><th></th></tr></thead><tbody></tbody></table></div>
+ <div class="row" style="margin:24px 0 6px;justify-content:space-between"><h3 id="k-count" style="margin:0"></h3><input id="k-q" type="search" placeholder="Rechercher un code" aria-label="Rechercher un code élève" style="max-width:280px"></div>
+ <div class="scroll"><table class="stack" id="k-tab"><thead><tr><th>Code élève</th><th>Classe</th><th>Pôle 1</th><th>Pôle 2</th><th>Pôle 5</th><th>Pôle 3</th><th>Pôle 4</th><th>Photos</th><th>Reçu le</th><th></th></tr></thead><tbody></tbody></table></div>
  <p class="hint">Chaque fiche est notée sur 12 points de vérification (compétence choisie, description détaillée, chiffres, vocabulaire, auto-évaluation, annexes…). Vert : prête à relire. Jaune : en cours.</p>
  <div class="row"><button class="ghost sm" id="k-demo">Ajouter un élève d'exemple pour tester</button><button class="ghost sm" id="k-clear">Effacer toute la classe</button></div>
  <div class="tip">Les dossiers reçus sont gardés dans ce navigateur pour être relus hors ligne. Utilisez votre poste personnel, et en fin d'année supprimez la classe en ligne puis effacez la classe ici. <a href="#confidentialite">Confidentialité</a></div>
@@ -504,58 +502,45 @@ footer.site a{color:var(--wine);font-weight:600}
 
 <!-- ===================== CONFIDENTIALITÉ ===================== -->
 <section data-v="confidentialite" class="band"><div class="wrap">
- <h2>Confidentialité et autorisations</h2>
- <p>Tout ce que tu écris et tes photos sont enregistrés <b>dans le navigateur de l'appareil que tu utilises</b>, et l'application marche sans internet. Si tu <b>rejoins ta classe en ligne</b> avec le code de ton professeur (et seulement dans ce cas), ton dossier et tes photos sont aussi enregistrés sur le serveur de l'application, hébergé <b>en France (Paris)</b> par Supabase, pour que ton professeur les lise et te réponde. Il n'y a ni publicité ni revente de données, et personne d'autre que toi et ton professeur ne peut lire ton dossier.</p>
+ <h2>Confidentialité</h2>
+ <p><b>L'application ne demande et n'enregistre aucune information personnelle.</b> Pas de nom, pas de prénom, pas d'adresse e-mail, pas de numéro de téléphone, pas d'établissement. Chaque élève est reconnu seulement par un <b>code élève</b> donné par son professeur.</p>
  <div class="g2" style="align-items:start">
   <div class="card">
    <h3>Pour l'élève</h3>
    <ul>
-    <li><b>Qui voit ton dossier :</b> toi ; ton professeur (classe en ligne ou quand tu le lui envoies) ; le jury, le jour de l'épreuve.</li>
-    <li><b>Ce qui est enregistré en ligne :</b> ton prénom, ton nom, ton bac, le contenu de ton dossier, tes photos et les commentaires de ton professeur. Pas d'adresse e-mail ni de numéro de téléphone.</li>
-    <li><b>Combien de temps :</b> jusqu'à la fin de l'épreuve. Ton professeur supprime ensuite la classe en ligne, ce qui efface tous les dossiers et toutes les photos.</li>
-    <li><b>Ton code personnel</b> sert à retrouver ton dossier sur un autre appareil. Ne le donne à personne. Si tu le perds, ton professeur peut t'en donner un nouveau.</li>
-    <li><b>Autorisation de l'entreprise :</b> avant de mettre une photo ou un document de l'entreprise, fais signer le formulaire d'autorisation (onglet Mes entreprises).</li>
-    <li><b>Droit à l'image :</b> on ne doit reconnaître personne sur tes photos, sauf si la personne a signé son accord.</li>
-    <li><b>À ne jamais mettre :</b> noms ou coordonnées de clients, tickets ou factures nominatives, données de santé, informations que l'entreprise veut garder confidentielles.</li>
-    <li><b>Si tu es mineur :</b> parles-en à tes parents ; ils peuvent poser leurs questions à ton professeur.</li>
-    <li><b>Tes droits :</b> tu peux effacer ton dossier en ligne à tout moment (Mon profil → Effacer mon dossier en ligne), effacer tout ce qui est sur ton appareil (Mon dossier → Sauvegarder ou changer d'appareil → Tout effacer), et demander à ton professeur de retirer ton dossier de sa classe.</li>
-    <li><b>Ordinateur partagé :</b> au CDI ou en salle informatique, efface ton travail en partant après avoir copié ta sauvegarde.</li>
+    <li><b>Ton code élève</b> remplace ton nom partout. Seul ton professeur sait à qui il correspond.</li>
+    <li><b>N'écris jamais</b> ton nom, ton prénom ou celui d'une autre personne dans tes textes.</li>
+    <li><b>Photos :</b> on ne doit reconnaître personne (pas de visage) et aucun nom ne doit apparaître (client, salarié, élève). Demande l'accord de ton tuteur avant de photographier un document de l'entreprise.</li>
+    <li><b>Où va ton travail :</b> il est gardé sur ton appareil. Si tu rejoins ta classe en ligne, il est aussi envoyé à ton professeur (serveur en France), avec ton code élève, jamais ton nom.</li>
+    <li><b>Ton code personnel</b> (donné quand tu rejoins la classe) sert à retrouver ton dossier sur un autre appareil. Ne le donne à personne.</li>
+    <li><b>Le jour de l'épreuve :</b> écris ton nom et ton prénom à la main sur la page de garde imprimée.</li>
    </ul>
   </div>
   <div class="card">
    <h3>Pour le professeur</h3>
    <ul>
-    <li><b>Classe en ligne :</b> les dossiers sont stockés dans une base Supabase en région Paris (UE). Chaque élève ne peut lire que son dossier ; vous ne lisez que les dossiers de vos classes. Les élèves n'ont pas de compte e-mail : un code classe et un code personnel suffisent.</li>
-    <li>Votre compte professeur (e-mail et mot de passe) ne s'active qu'avec le code professeur. Ne le donnez qu'à vos collègues.</li>
-    <li>Les dossiers reçus sont aussi gardés dans le navigateur de votre poste pour la relecture hors ligne. Évitez un poste partagé.</li>
-    <li>Ne gardez que ce qui sert à l'épreuve. Après l'épreuve, supprimez la classe en ligne (Suivi de classe → Supprimer la classe), ce qui efface tous ses dossiers et photos, puis effacez la classe dans ce navigateur.</li>
-    <li>Faites signer par chaque entreprise le formulaire d'autorisation généré par l'application, et conservez-le avec les conventions de PFMP.</li>
-    <li>Informez les élèves et leurs familles de l'usage de cet outil, et faites valider ce traitement par votre chef d'établissement et le délégué à la protection des données (DPD) de votre académie.</li>
-    <li>La page de l'application est publiée sur GitHub Pages (chef-e22.github.io). GitHub ne reçoit que la visite de la page, comme tout site web : les dossiers et les photos ne passent pas par GitHub.</li>
-    <li>Ce traitement de données d'élèves (souvent mineurs) doit être validé par votre chef d'établissement et le délégué à la protection des données (DPD) de votre académie avant l'utilisation avec une classe, et les familles doivent en être informées.</li>
+    <li><b>Donnez à chaque élève un code</b> (ex. C01, C02…) et gardez la correspondance code ↔ élève <b>sur papier ou sur votre poste</b>, jamais dans l'application.</li>
+    <li>Les dossiers en ligne ne contiennent que le code élève, le bac et le travail de l'élève.</li>
+    <li>Votre compte professeur (e-mail et mot de passe) ne s'active qu'avec le code professeur.</li>
+    <li>Après l'épreuve, supprimez la classe en ligne : tous les dossiers et toutes les photos sont effacés.</li>
    </ul>
   </div>
  </div>
- <p class="hint">Ces conseils ne remplacent pas l'avis du DPD de votre académie.</p>
- <div class="row el"><button class="ghost" id="c-reshow">Relire l'information de départ</button></div>
 </div></section>
 </main>
 <footer class="site"><div class="wrap"><span>Application conçue par <b>Mohamed Idhamou</b> · Dossier professionnel E22, Bac Pro Cuisine et CSR</span><a href="#confidentialite">Confidentialité et autorisations</a></div></footer>
 
 <div class="modal" id="m-rgpd" role="dialog" aria-modal="true" aria-labelledby="m-t"><div>
- <h2 id="m-t">Avant de commencer</h2>
- <p>Bienvenue dans l'application de ton dossier E22. Quelques règles importantes :</p>
+ <h2 id="m-t">Bienvenue</h2>
+ <p>Cette application t'aide à réaliser ton dossier E22. Trois règles simples :</p>
  <ul>
-  <li>Ton travail est enregistré <b>sur cet appareil</b>. Il part sur le serveur de la classe (en France) seulement si tu rejoins ta classe en ligne avec le code de ton professeur.</li>
-  <li>Seuls toi et ton professeur pouvez lire ton dossier en ligne. Tu peux l'effacer quand tu veux.</li>
-  <li>Avant d'utiliser une photo ou un document de l'entreprise, tu demandes l'accord de ton tuteur (formulaire à faire signer dans « Mes entreprises »).</li>
-  <li>On ne doit reconnaître personne sur tes photos sans son accord, et aucun nom de client ne doit apparaître.</li>
-  <li>Sur un ordinateur partagé, copie ta sauvegarde puis efface ton travail en partant.</li>
+  <li><b>Pas de nom :</b> tu utilises seulement le code élève donné par ton professeur.</li>
+  <li><b>Photos :</b> on ne reconnaît personne et aucun nom n'apparaît.</li>
+  <li>Tu demandes l'accord de ton tuteur avant de photographier un document de l'entreprise.</li>
  </ul>
  <label for="m-bac">Je prépare le bac pro</label>
  <select id="m-bac" style="margin-bottom:12px"><option value="Cuisine">Cuisine</option><option value="CSR">CSR · Commercialisation et services en restauration</option></select>
- <label class="okline" for="m-ok"><input type="checkbox" id="m-ok"><span>J'ai lu et compris ces règles.</span></label>
- <div class="row"><button id="m-go" disabled>Commencer</button><a href="#confidentialite" id="m-more" class="btn ghost">En savoir plus</a></div>
+ <div class="row"><button id="m-go">Commencer</button></div>
 </div></div>
 <div id="stage" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -627,6 +612,8 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.f)S=window.claude?.hot?.data?.f?window.claude.hot.data:fresh();
 S.uid??=uid();S.f.forEach(f=>f.imgs??=[]);useBac(S.p.bac);
+for(const k of ['nom','prenom','etab'])delete S.p[k];(S.ent||[]).forEach(e=>delete e.autPar);
+function codeOf(st=S){return String(st?.p?.code||'').trim().toUpperCase()}
 window.claude?.hot?.snapshot?.(()=>S);
 let tSave;
 function save(){clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Espace plein : retire quelques photos')}},250);meter();if(typeof schedPush==='function')schedPush()}
@@ -661,7 +648,7 @@ function wc(){$$('[data-wc]').forEach(d=>d.textContent=words(get(d.dataset.wc))+
 function head(){
  if(ROLE==='prof'){$('#who').textContent='Bac Pro Cuisine et CSR — épreuve E22 · vue professeur';return}
  useBac(S.p.bac);
- const n=[S.p.prenom,S.p.nom].filter(Boolean).join(' ');$('#who').textContent=(n?n+' · ':'')+'Bac Pro '+BAC+(S.p.classe?' · '+S.p.classe:'')+' — épreuve E22';
+ const n=codeOf();$('#who').textContent=(n?'Élève '+n+' · ':'')+'Bac Pro '+BAC+(S.p.classe?' · '+S.p.classe:'')+' — épreuve E22';
  $$('#steps div').forEach(d=>d.classList.toggle('now',d.dataset.y===S.p.classe));
  [['#b-cui','Cuisine'],['#b-csr','CSR']].forEach(([i,b])=>{const e=$(i);e.classList.toggle('on',BAC===b);e.setAttribute('aria-pressed',BAC===b)});
 }
@@ -697,9 +684,9 @@ function renderEnt(){
  const i=Math.min(S.ecur,S.ent.length-1);S.ecur=i;
  $('#ent-form').innerHTML=`<div class="g2">${EF.map(([k,l,h])=>{const id='e-'+k;const big=['brigade','postes','espaces'].includes(k);return`<div ${big?'style="grid-column:1/-1"':''}><label for="${id}">${l}</label>${big?`<textarea id="${id}" data-k="ent.${i}.${k}" rows="3" placeholder="${esc(h||'')}"></textarea>`:`<input id="${id}" data-k="ent.${i}.${k}" placeholder="${esc(h||'')}">`}</div>`}).join('')}</div>
  <div class="card" style="margin-top:22px"><h3>Autorisation de l'entreprise</h3>
-  <p class="hint" style="margin-top:0">Avant de mettre dans ton dossier des photos ou des documents de cette entreprise, fais signer ce formulaire par ton tuteur ou le responsable. Il contient aussi une partie « droit à l'image » pour toute personne reconnaissable sur une photo.</p>
+  <p class="hint" style="margin-top:0">Avant de mettre dans ton dossier des photos ou des documents de cette entreprise, fais signer ce formulaire par ton tuteur ou le responsable. Sur les photos, on ne doit reconnaître personne.</p>
   <div class="g2"><div><label for="e-aut">Où en es-tu ?</label><select id="e-aut" data-k="ent.${i}.aut"><option value="">Pas encore demandée</option><option value="demandee">Demandée, en attente</option><option value="ok">Accordée : formulaire signé</option><option value="non">Refusée</option></select></div>
-  <div><label for="e-autpar">Signée par (nom et fonction)</label><input id="e-autpar" data-k="ent.${i}.autPar"></div></div>
+  </div>
   <div class="row" style="margin-top:14px"><button id="e-form">Télécharger le formulaire à faire signer (PDF)</button></div>
  </div>
  <div class="row" style="margin-top:16px"><button class="ghost sm" id="ent-del">Supprimer cette entreprise</button></div>`;
@@ -784,7 +771,7 @@ function renderF(){
  <div class="part"><h3>Mes photos et documents</h3>
  <p class="hint">Photo du plat, fiche technique, bon de commande, relevé de température, carte… Pour un document papier, prends-le en photo bien à plat. Demande toujours l'accord de ton tuteur.</p>
  ${(()=>{const e=S.ent[entNames().indexOf(f.ent)];return e&&e.aut!=='ok'?`<div class="tip">L'autorisation de « ${esc(e.nom||'cette entreprise')} » n'est pas encore signée. Télécharge le formulaire dans l'onglet <a href="#entreprises">Mes entreprises</a>.</div>`:''})()}
- <label class="okline" for="f-autor"><input type="checkbox" id="f-autor" ${f.autor?'checked':''}><span>J'ai l'accord de mon tuteur pour ces photos et documents. On ne reconnaît personne (ou la personne a signé son accord) et aucun nom de client n'apparaît.</span></label>
+ <label class="okline" for="f-autor"><input type="checkbox" id="f-autor" ${f.autor?'checked':''}><span>Mon tuteur est d'accord pour ces photos et documents. On ne reconnaît personne et aucun nom (client, salarié, élève) n'apparaît.</span></label>
  <div class="row ${f.autor?'':'locked'}" id="f-upw"><label class="btn" for="f-cam">Prendre une photo</label><input type="file" id="f-cam" accept="image/*" capture="environment" hidden><label class="btn ghost" for="f-up">Joindre des images</label><input type="file" id="f-up" accept="image/*" multiple hidden></div>
  <div class="gal" id="f-gal"></div>
  <label for="f-ann">Autres annexes que je n'ai pas en photo <small>— une par ligne</small></label>
@@ -847,13 +834,13 @@ function renderQA(){$('#q-saved').innerHTML=S.qa.length?`<h3>Mes réponses prép
 
 /* ---------- Le dossier en pages A4 (servira à l'élève et au professeur) ---------- */
 function pagesOf(st,im){
- const p=st.p,nom=[p.prenom,p.nom].filter(Boolean).join(' '),B=bacOf(st);
+ const p=st.p,nom=codeOf(st),B=bacOf(st);
  const T=(t,ph)=>t&&String(t).trim()?`<p>${esc(t)}</p>`:`<p class="vide">${esc(ph||'À compléter')}</p>`;
  const box=(n,t,v,ph,cls='')=>`<div class="box ${cls}"><b>${n?n+' · ':''}${esc(t)}</b>${T(v,ph)}</div>`;
  const fig=(src,lab)=>`<figure><img src="${src}" alt=""><figcaption>${esc(lab)}</figcaption></figure>`;
  const pages=[],page=(label,body,num=true)=>pages.push({label,body,num});
- page('Garde',`<div class="cover"><p>${esc(p.etab||'Établissement')}</p><h1>Dossier professionnel</h1><h2 style="color:#111">Épreuve E22</h2><p>Baccalauréat professionnel ${BACNOM[B]}</p>${p.ill&&im[p.ill]?`<img src="${im[p.ill]}" alt="">`:''}<h2 style="margin-top:2cqw;color:#111">${esc(nom||'Prénom Nom')}</h2><p>Session ${esc(p.session||'….')}</p><p style="margin-top:6cqw;font-size:1.3cqw;color:#999">Dossier réalisé avec l'application E22 conçue par ${AUTEUR}</p></div>`,false);
- page('Présentation',`<h2>Présentation et cursus</h2>${box('','Qui je suis',[nom,'Bac Pro '+B,p.classe,p.etab].filter(Boolean).join(' · '),'','tx')}${box('','Mon parcours',p.cursus,'Ta scolarité, ton choix du métier, tes PFMP, extras, concours…')}${box('','Mes entreprises de PFMP',st.ent.filter(e=>e.nom).map(e=>'• '+[e.nom,e.type,e.pfmp].filter(Boolean).join(' — ')).join('\n'),'Remplis l\'onglet Mes entreprises','tx')}${box('','Mon projet professionnel',p.projet,'Ce que tu veux faire après le bac')}`);
+ page('Garde',`<div class="cover"><h1>Dossier professionnel</h1><h2 style="color:#111">Épreuve E22</h2><p>Baccalauréat professionnel ${BACNOM[B]}</p>${p.ill&&im[p.ill]?`<img src="${im[p.ill]}" alt="">`:''}<p style="margin-top:2cqw">Nom et prénom du candidat : ……………………………………………</p>${nom?`<p style="color:#777">Code élève : ${esc(nom)}</p>`:''}<p>Session ${esc(p.session||'….')}</p><p style="margin-top:6cqw;font-size:1.3cqw;color:#999">Dossier réalisé avec l'application E22 conçue par ${AUTEUR}</p></div>`,false);
+ page('Présentation',`<h2>Présentation et cursus</h2>${box('','Qui je suis',['Bac Pro '+B,p.classe].filter(Boolean).join(' · '),'','tx')}${box('','Mon parcours',p.cursus,'Ta scolarité, ton choix du métier, tes PFMP, extras, concours…')}${box('','Mes entreprises de PFMP',st.ent.filter(e=>e.nom).map(e=>'• '+[e.nom,e.type,e.pfmp].filter(Boolean).join(' — ')).join('\n'),'Remplis l\'onglet Mes entreprises','tx')}${box('','Mon projet professionnel',p.projet,'Ce que tu veux faire après le bac')}`);
  const annImg=[];let an=0;
  st.f.forEach((f,i)=>{
   const mine=(f.imgs||[]).filter(m=>im[m.id]);
@@ -917,13 +904,13 @@ async function makePdf(html,fmt,btn,name){
  }catch(e){toast('Création du PDF impossible : vérifie ta connexion internet et réessaie')}
  finally{if(btn){btn.classList.remove('busy');btn.textContent=lab}}
 }
-const fileName=(st,what)=>`${what} - ${[st.p.nom,st.p.prenom].filter(Boolean).join(' ')||'eleve'}.pdf`.replace(/[\\/:*?"<>|]/g,'');
+const fileName=(st,what)=>`${what} - ${codeOf(st)||'eleve'}.pdf`.replace(/[\\/:*?"<>|]/g,'');
 const dossierPdf=(st,im,btn)=>makePdf(docHTML(st,im,'cap').html,'a4',btn,fileName(st,'Dossier E22'));
 const clip=(t,n)=>{t=String(t||'').trim().replace(/\s+/g,' ');return t.length>n?t.slice(0,t.lastIndexOf(' ',n)>n*.6?t.lastIndexOf(' ',n):n)+'…':t};
 function slidesHTML(st,im){
- const p=st.p,nom=[p.prenom,p.nom].filter(Boolean).join(' ')||'Prénom Nom',B=bacOf(st);
+ const p=st.p,B=bacOf(st);
  const S2=[];const add=(body,cls='')=>S2.push({body,cls});
- add(`<div class="tx" style="justify-content:center"><div class="k">Épreuve E22 · Bac Pro ${B}${p.session?' · Session '+esc(p.session):''}</div><h1 style="font-size:72px">Mon dossier professionnel</h1><h2 style="margin-top:20px">${esc(nom)}</h2><p style="font-size:26px">${esc([p.classe,p.etab].filter(Boolean).join(' · '))}</p></div>${p.ill&&im[p.ill]?`<div class="im" style="padding-top:60px"><img src="${im[p.ill]}" alt=""></div>`:''}`,'cov');
+ add(`<div class="tx" style="justify-content:center"><div class="k">Épreuve E22 · Bac Pro ${B}${p.session?' · Session '+esc(p.session):''}</div><h1 style="font-size:72px">Mon dossier professionnel</h1><p style="font-size:26px;margin-top:20px">${esc(p.classe||'')}</p></div>${p.ill&&im[p.ill]?`<div class="im" style="padding-top:60px"><img src="${im[p.ill]}" alt=""></div>`:''}`,'cov');
  add(`<div class="tx"><div class="k">Présentation</div><h1>Qui je suis</h1><p>${esc(clip(p.cursus,520))||'—'}</p>${p.projet?`<div class="acc">Mon projet : ${esc(clip(p.projet,220))}</div>`:''}</div>`);
  const ents=st.ent.filter(e=>e.nom).slice(0,3);
  if(ents.length)add(`<div class="tx"><div class="k">Mes PFMP</div><h1>Mes entreprises</h1>${ents.map(e=>`<div class="acc" style="border-left-color:var(--dc)"><b>${esc(e.nom)}</b>${e.type?' — '+esc(e.type):''}<br><span style="font-weight:400;font-size:20px">${esc([e.couverts&&e.couverts+' couverts',e.clientele,e.pfmp].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`);
@@ -940,22 +927,20 @@ function slidesHTML(st,im){
 }
 const slidesPdf=(st,im,btn)=>makePdf(slidesHTML(st,im),'slides',btn,fileName(st,'Diaporama oral E22'));
 function autorPdf(e,btn){
- const p=S.p,nom=[p.prenom,p.nom].filter(Boolean).join(' ');
+ const p=S.p;
  const L=(t,v)=>`<p style="margin:1cqw 0"><b>${t}</b> ${v?esc(v):'<span style="color:#999">……………………………………………………</span>'}</p>`;
  const box=t=>`<p style="margin:.8cqw 0">☐ ${t}</p>`;
  const html=`<div class="a4${BAC==='CSR'?' csr':''}"><div class="in" style="font-size:1.55cqw;line-height:1.45">
  <h2 style="text-align:center;margin-bottom:.5cqw">Autorisation d'utilisation de documents et de photographies</h2>
  <p style="text-align:center;color:#555;margin-bottom:2cqw">Dossier professionnel, épreuve E22 · Baccalauréat professionnel ${BACNOM[BAC]}</p>
  <div style="border:1px solid #999;padding:1.4cqw;margin-bottom:1.6cqw">
- ${L('Entreprise :',e.nom)}${L('Adresse :',e.adresse)}${L('Représentée par (nom, fonction) :',e.autPar)}
- ${L('Élève :',nom)}${L('Classe et établissement :',[p.classe,p.etab].filter(Boolean).join(' · '))}${L('Période de formation (PFMP) :',e.pfmp)}</div>
+ ${L('Entreprise :',e.nom)}${L('Adresse :',e.adresse)}${L('Représentée par (fonction) :','')}
+ ${L('Élève :','')}${L('Classe :',p.classe)}${L('Période de formation (PFMP) :',e.pfmp)}</div>
  <p>autorise l'élève désigné ci-dessus à utiliser, dans son dossier professionnel et lors de sa soutenance orale devant le jury, les éléments cochés :</p>
  ${box('les photographies des locaux, du matériel et des préparations réalisées')}${box('les documents de l\'entreprise : fiches techniques, cartes et menus, procédures, documents de gestion')}${box('le nom et le logo de l\'établissement')}
  <p style="margin-top:1.4cqw">Ces éléments servent uniquement à la formation et à l'examen. Ils ne seront ni publiés ni diffusés en dehors de l'établissement scolaire et du jury. Aucune information concernant les clients ne figurera dans le dossier. Cette autorisation peut être retirée à tout moment par simple demande auprès de l'établissement scolaire.</p>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:2cqw"><div style="border:1px solid #999;padding:1.2cqw;height:16cqw">Fait à ………………… le …………………<br><b>Signature et cachet de l'entreprise</b></div><div style="border:1px solid #999;padding:1.2cqw;height:16cqw"><b>Signature de l'élève</b><br><span style="font-size:1.3cqw;color:#555">et de son représentant légal s'il est mineur</span></div></div>
- <h2 style="font-size:2.4cqw;margin-top:3cqw">Droit à l'image (pour toute personne reconnaissable sur une photo)</h2>
- <p>Je soussigné(e) ……………………………………………, fonction ……………………………, accepte que les photographies sur lesquelles j'apparais, prises pendant la formation de l'élève ci-dessus, soient utilisées dans son dossier professionnel et présentées au jury, sans autre diffusion.</p>
- <div style="border:1px solid #999;padding:1.2cqw;height:12cqw;margin-top:1.2cqw;width:55%">Fait à ………………… le …………………<br><b>Signature</b></div>
+ <p style="margin-top:2cqw"><b>Photos :</b> aucune personne ne doit être reconnaissable sur les photos utilisées.</p>
  </div><div class="ft"><span>Document à conserver par l'établissement scolaire</span><span>Généré par l'application E22 conçue par ${AUTEUR}</span></div></div>`;
  makePdf(html,'a4',btn,`Autorisation E22 - ${(e.nom||'entreprise').replace(/[\\/:*?"<>|]/g,'')}.pdf`);
 }
@@ -989,7 +974,7 @@ async function addStudent(txt,quiet){
  const img=d.e22?d.img||{}:{};const st=d.e22?d.state:d;if(!st?.f||!st?.p){toast('Ce texte n\'est pas un dossier d\'élève');return}
  st.uid??=uid();
  for(const[id,v]of Object.entries(img))if(typeof v==='string'&&v.startsWith('data:image/'))await putImg('k:'+st.uid+':'+id,v);
- const nom=[st.p.nom,st.p.prenom].filter(Boolean).join(' ')||'Élève sans nom';
+ const nom=codeOf(st)||'Sans code';
  const old=CLASS.find(x=>x.uid===st.uid);const d0=new Date();
  const e={uid:st.uid,nom,classe:st.p.classe||'',date:`${String(d0.getDate()).padStart(2,'0')}/${String(d0.getMonth()+1).padStart(2,'0')}/${d0.getFullYear()}`,st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
  if(old)Object.assign(old,e);else CLASS.push(e);
@@ -1015,7 +1000,7 @@ function renderCorr(){
  $('#k-sel').innerHTML=CLASS.map(x=>`<option value="${esc(x.uid)}" ${x.uid===kSel?'selected':''}>${esc(x.nom)} · ${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</option>`).join('');
  const e=CLASS.find(x=>x.uid===kSel),rv=e.rev;rv.fiches??=[{},{},{},{},{}];rv.grille??={};
  mountDoc(e.st,imFor(e.uid),'kp','#k-doc','#k-nav','#k-info');
- $('#k-rev').innerHTML=`<h3>Mon retour à ${esc(e.st.p.prenom||e.nom)}</h3>
+ $('#k-rev').innerHTML=`<h3>Mon retour à l'élève ${esc(e.nom)}</h3>
  <p class="hint" style="margin-top:0">Dossier reçu le ${esc(e.date)}. Vos notes restent dans ce navigateur.</p>
  ${e.st.f.map((f,i)=>{const a=audit(f);return`<details ${i===0?'open':''}><summary>Fiche ${i+1} · Pôle ${f.pole} <span class="pill ${state(f)}" style="margin-left:8px">${a.score}/12</span></summary>
   <p class="hint" style="margin:0">${esc(f.op||f.libre||'Compétence non choisie')}</p>
@@ -1038,18 +1023,18 @@ function renderCorr(){
   const out=mkRetour(e,rv,g,d0);if(await copy(JSON.stringify(out)))toast('Retour copié : colle-le dans un message à l\'élève')};
  function mkRetour(e,rv,g,d0){return{e22retour:1,uid:e.uid,date:`${String(d0.getDate()).padStart(2,'0')}/${String(d0.getMonth()+1).padStart(2,'0')}/${d0.getFullYear()}`,general:[rv.general,g].filter(Boolean).join('\n\n'),fiches:rv.fiches.map(x=>({avis:x.avis||'',com:x.com||''}))}}
  if($('#kr-send'))$('#kr-send').onclick=async ev=>{const d0=new Date();const g=CRIT.map((c,j)=>rv.grille[j]?c+' : '+LV[rv.grille[j]]:'').filter(Boolean).join('\n');
-  ev.target.disabled=true;try{const c=await sb();const x=await c.rpc('envoyer_retour',{d:e.uid,retour:mkRetour(e,rv,g,d0)});if(x.error)throw x.error;toast('Retour envoyé à '+e.nom)}catch(er){toast(msgErr(er))}ev.target.disabled=false};
+  ev.target.disabled=true;try{const c=await sb();const x=await c.rpc('envoyer_retour',{d:e.uid,retour:mkRetour(e,rv,g,d0)});if(x.error)throw x.error;toast('Retour envoyé à l\'élève '+e.nom)}catch(er){toast(msgErr(er))}ev.target.disabled=false};
  if($('#kr-code'))$('#kr-code').onclick=async()=>{try{const c=await sb();const x=await c.rpc('nouveau_code',{d:e.uid});if(x.error)throw x.error;$('#kr-code-v').textContent=x.data}catch(er){toast(msgErr(er))}};
 }
 $('#k-sel').onchange=e=>{kSel=e.target.value;renderCorr()};
 $('#k-demo').onclick=()=>{const st=fresh();st.uid='exemple';
- Object.assign(st.p,{nom:'Exemple',prenom:'Élève',classe:'Première',etab:'Lycée des métiers de l\'hôtellerie',session:'2028',cursus:'Après une 3e générale, j\'ai choisi la cuisine parce que j\'aime cuisiner avec ma grand-mère depuis petit. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et une cuisine centrale.',projet:'Je souhaite faire une mention complémentaire en pâtisserie puis travailler en saison à la montagne.'});
+ Object.assign(st.p,{code:'EX-01',classe:'Première',session:'2028',cursus:'Après une 3e générale, j\'ai choisi la cuisine parce que j\'aime cuisiner avec ma grand-mère depuis petit. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et une cuisine centrale.',projet:'Je souhaite faire une mention complémentaire en pâtisserie puis travailler en saison à la montagne.'});
  st.ent=[{nom:'Le Bistrot des Halles',type:'Brasserie traditionnelle',pfmp:'PFMP 2',couverts:'80'}];
  Object.assign(st.f[0],{op:'C1-1.5 Optimiser l\'organisation de la production',comp:'C1-1 Organiser la production',ent:'Le Bistrot des Halles',periode:'PFMP 2',titre:'Organisation de la mise en place du garde-manger',choix:'J\'ai choisi cette situation car c\'est la première fois que le chef m\'a laissé organiser seul ma mise en place pour le service du midi.',ctx:EX.ctx,cond:EX.cond,desc:EX.desc,auto:EX.auto});
  Object.assign(st.f[1],{op:'C2-2.1 Communiquer avant le service avec le personnel de salle',comp:'C2-2 Communiquer à des fins commerciales',titre:'Annonce des suggestions au briefing',ctx:EX.ctx});
  addStudent(JSON.stringify({e22:2,state:st,img:{}}),true);
  const s2=fresh();s2.uid='exemple-csr';
- Object.assign(s2.p,{bac:'CSR',nom:'Exemple CSR',prenom:'Élève',classe:'Première',etab:'Lycée des métiers de l\'hôtellerie',session:'2028',cursus:'Après une 3e générale, j\'ai choisi le service en salle parce que j\'aime le contact avec les clients. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et un hôtel.',projet:'Je souhaite faire une mention complémentaire en sommellerie puis travailler à l\'étranger.'});
+ Object.assign(s2.p,{bac:'CSR',code:'EX-02',classe:'Première',session:'2028',cursus:'Après une 3e générale, j\'ai choisi le service en salle parce que j\'aime le contact avec les clients. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et un hôtel.',projet:'Je souhaite faire une mention complémentaire en sommellerie puis travailler à l\'étranger.'});
  s2.ent=[{nom:'Le Bistrot des Halles',type:'Brasserie traditionnelle',pfmp:'PFMP 2',couverts:'80'}];
  Object.assign(s2.f[0],{op:'C1-1.7 Gérer les réclamations et les objections éventuelles',comp:'C1-1 Prendre en charge la clientèle',ent:'Le Bistrot des Halles',periode:'PFMP 2',titre:'Inventaire de la cave du jour et du bar',choix:EX_CSR.choix,ctx:EX_CSR.ctx,cond:EX_CSR.cond,desc:EX_CSR.desc,auto:EX_CSR.auto});
  addStudent(JSON.stringify({e22:2,state:s2,img:{}}),true);toast('2 élèves d\'exemple ajoutés : Cuisine et CSR');
@@ -1071,7 +1056,7 @@ let tPush,pushing=false;
 function schedPush(){if(ROLE!=='el'||!S.cloud?.d)return;clearTimeout(tPush);tPush=setTimeout(push,4000)}
 async function push(){if(ROLE!=='el'||!S.cloud?.d)return;if(pushing){schedPush();return}pushing=true;const cl=S.cloud;
  try{const c=await sb();await sessionEleve(c);const{cloud,retour,...etat}=S;
-  const x=await c.rpc('sauver_dossier',{d:cl.d,etat,prenom:S.p.prenom||'',nom:S.p.nom||'',bac:BAC});if(x.error)throw x.error;
+  const x=await c.rpc('sauver_dossier',{d:cl.d,etat,prenom:'',nom:codeOf(),bac:BAC});if(x.error)throw x.error;
   cl.up??={};const ids=imgIds();
   for(const id of ids)if(!cl.up[id]&&IMG[id]){const u=await c.from('photos').upsert({dossier_id:cl.d,img_id:id,data:IMG[id]});if(u.error)throw u.error;cl.up[id]=1}
   for(const id of Object.keys(cl.up))if(!ids.includes(id)){const u=await c.from('photos').delete().eq('dossier_id',cl.d).eq('img_id',id);if(!u.error)delete cl.up[id]}
@@ -1082,10 +1067,9 @@ async function push(){if(ROLE!=='el'||!S.cloud?.d)return;if(pushing){schedPush()
  finally{pushing=false;renderCloud()}}
 addEventListener('online',()=>schedPush());
 async function rejoindre(){const code=$('#cl-code').value.trim();if(!code){toast('Écris le code classe donné par ton professeur');return}
- if(!$('#cl-ok').checked){toast('Coche d\'abord la case d\'accord');return}
- if(!S.p.prenom){toast('Écris d\'abord ton prénom dans le profil ci-dessous');$('#p-prenom').focus();return}
+ if(!codeOf()){toast('Écris d\'abord ton code élève dans le profil ci-dessous');$('#p-code').focus();return}
  $('#cl-go').disabled=true;
- try{const c=await sb();await sessionEleve(c);const x=await c.rpc('rejoindre_classe',{code_classe:code,prenom:S.p.prenom||'',nom:S.p.nom||'',bac:BAC});if(x.error)throw x.error;
+ try{const c=await sb();await sessionEleve(c);const x=await c.rpc('rejoindre_classe',{code_classe:code,prenom:'',nom:codeOf(),bac:BAC});if(x.error)throw x.error;
   const d=x.data[0];S.cloud={d:d.dossier,code:d.code_perso,classe:d.classe,up:{},since:Date.now()};persist();renderCloud();toast('Bienvenue dans la classe '+d.classe+' !');push()}
  catch(e){toast(msgErr(e));$('#cl-go').disabled=false}}
 async function retrouver(){const code=$('#cl-perso').value.trim();if(!code){toast('Écris ton code personnel');return}
@@ -1112,7 +1096,7 @@ function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');
  :`<h3 style="margin-top:0">Rejoindre ma classe en ligne</h3>
   <p style="margin-top:0">Ton professeur te donne un <b>code classe</b>. Ensuite, ton dossier et tes photos lui sont envoyés tout seuls, et tu reçois ses commentaires ici.</p>
   <label for="cl-code">Code classe</label><input id="cl-code" autocomplete="off" autocapitalize="characters" placeholder="Ex. K7P2QX" style="max-width:220px;text-transform:uppercase">
-  <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="cl-ok" style="width:22px;height:22px;flex:none;margin-top:2px"><span>J'accepte que mon dossier et mes photos soient enregistrés sur le serveur de l'application (en France) et lus par mon professeur, jusqu'à la fin de l'épreuve. <a href="#confidentialite">En savoir plus</a></span></label>
+  <p class="hint">Seuls ton code élève, ton bac et ton travail sont envoyés. Jamais ton nom.</p>
   <div class="row" style="margin-top:10px"><button id="cl-go">Rejoindre la classe</button></div>
   <details style="margin-top:12px"><summary>J'ai déjà un code personnel (je change d'appareil)</summary>
   <label for="cl-perso">Mon code personnel</label><input id="cl-perso" autocomplete="off" placeholder="Ex. AB3D-K7P2QX" style="max-width:240px;text-transform:uppercase">
@@ -1153,8 +1137,8 @@ async function recevoir(){const b=$('#kc-get');b.disabled=true;$('#kc-msg').text
  try{const c=await sb();const q=await c.from('dossiers').select('id,classe_id,prenom,nom,bac,etat,maj');if(q.error)throw q.error;
   const ph=await c.from('photos').select('dossier_id,img_id');if(ph.error)throw ph.error;
   let nb=0,np=0;
-  for(const r of q.data){const st=r.etat?.f&&r.etat?.p?r.etat:Object.assign(fresh(),{p:{prenom:r.prenom||'',nom:r.nom||'',bac:r.bac||'Cuisine',classe:''}});st.uid=r.id;
-   const old=CLASS.find(x=>x.uid===r.id);const e={uid:r.id,cloud:1,cl:r.classe_id,nom:[r.nom,r.prenom].filter(Boolean).join(' ')||'Élève sans nom',classe:st.p.classe||'',date:hm(r.maj),st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
+  for(const r of q.data){const st=r.etat?.f&&r.etat?.p?r.etat:Object.assign(fresh(),{p:{code:r.nom||'',bac:r.bac||'Cuisine',classe:''}});st.uid=r.id;
+   const old=CLASS.find(x=>x.uid===r.id);const e={uid:r.id,cloud:1,cl:r.classe_id,nom:codeOf(st)||String(r.nom||'').toUpperCase()||'Sans code',classe:st.p.classe||'',date:hm(r.maj),st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
    if(old)Object.assign(old,e);else CLASS.push(e);nb++}
   for(const p of ph.data){const k='k:'+p.dossier_id+':'+p.img_id;if(IMG[k])continue;const x=await c.from('photos').select('data').eq('dossier_id',p.dossier_id).eq('img_id',p.img_id).single();if(!x.error){await putImg(k,x.data.data);np++}}
   const ids=new Set(q.data.map(r=>r.id));const gone=CLASS.filter(x=>x.cloud&&!ids.has(x.uid)).map(x=>x.uid);CLASS=CLASS.filter(x=>!gone.includes(x.uid));
@@ -1171,12 +1155,9 @@ $('#r-el').onclick=()=>setRole('el');
 function setBac(b){if(BAC===b)return;S.p.bac=b;save();bind();head();route();toast(b==='CSR'?'Dossier Salle · CSR':'Dossier Cuisine')}
 $('#b-cui').onclick=()=>setBac('Cuisine');$('#b-csr').onclick=()=>setBac('CSR');$('#r-prof').onclick=()=>setRole('prof');
 const EV=['accueil','profil','entreprises','journal','fiches','conclusion','oral','export','confidentialite'],PV=['classe','corriger','guide','confidentialite'];
-/* Information RGPD au premier lancement (élève) */
-const showInfo=()=>{if(ROLE!=='el')return;$('#m-bac').value=BAC;$('#m-ok').checked=!!S.consent;$('#m-go').disabled=!S.consent;$('#m-rgpd').classList.add('on');$('#m-ok').focus()};
-$('#m-ok').onchange=e=>{$('#m-go').disabled=!e.target.checked};
-$('#m-go').onclick=()=>{S.p.bac=$('#m-bac').value;const d=new Date();S.consent=S.consent||`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;save();$('#m-rgpd').classList.remove('on');all()};
-$('#m-more').onclick=()=>$('#m-rgpd').classList.remove('on');
-$('#c-reshow').onclick=showInfo;
+/* Fenêtre d'accueil au premier lancement (élève) */
+const showInfo=()=>{if(ROLE!=='el')return;$('#m-bac').value=BAC;$('#m-rgpd').classList.add('on');$('#m-go').focus()};
+$('#m-go').onclick=()=>{S.p.bac=$('#m-bac').value;const d=new Date();S.consent=S.consent||`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;save();persist();$('#m-rgpd').classList.remove('on');all()};
 addEventListener('hashchange',()=>{if(ROLE==='el'&&!S.consent&&location.hash!=='#confidentialite')showInfo()});
 let clr=false;$('#k-clear').onclick=e=>{if(!CLASS.length)return;if(!clr){clr=true;e.target.textContent='Confirmer : effacer '+CLASS.length+' dossier(s)';setTimeout(()=>{clr=false;e.target.textContent='Effacer toute la classe'},4000);return}
  for(const k in IMG)if(k.startsWith('k:'))delImg(k);CLASS=[];saveClass();renderClass();clr=false;e.target.textContent='Effacer toute la classe';toast('Classe effacée')};
