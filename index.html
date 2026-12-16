@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon dossier E22</title>
+<meta name="claude:search" content="Application pour le dossier professionnel E22 des bacs pro Cuisine et CSR (Commercialisation et services en restauration), avec une vue élève et une vue professeur. L'élève choisit ses compétences dans le tableau du référentiel, rédige cinq fiches bilan guidées, ajoute photos et documents, voit son dossier en 12 pages A4 et s'entraîne à l'oral. Le professeur suit sa classe, relit chaque dossier, positionne les critères et renvoie ses commentaires.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#1c1416,#f4ecee);--mute:light-dark(#5b6472,#a9b4c4);
+--wine:light-dark(#1f4e8c,#7fb0f0);--on-wine:#fff;--head:#1f4e8c;
+--saf:#f2a900;--panel:light-dark(#eef3fa,#16202f);--line:light-dark(#d5e0ef,#2a3a52);
+--ok:light-dark(#1f7a4a,#5fd097);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-bac=CSR]{--bg:light-dark(#ffffff,#1a0c13);--mute:light-dark(#6c5d64,#c4a9b6);--wine:light-dark(#d4487f,#f28bb6);--head:#d4487f;--panel:light-dark(#fdf1f6,#2a1220);--line:light-dark(#f0d3e0,#45233a)}
+body[data-role=prof]{--head:#24343f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:22px}
+p{max-width:70ch}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#fff}
+header .band{padding-block:20px 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.top p{margin:0 0 16px;opacity:.9}
+.who{font-size:15px;opacity:.9;margin-bottom:6px}
+.role{display:inline-flex;background:rgba(255,255,255,.15);border-radius:12px;padding:4px;margin-bottom:16px}
+.role button{background:transparent;border:0;color:#fff;min-height:40px;padding:6px 16px;border-radius:9px}
+.role button.on{background:#fff;color:var(--head)}
+.codebig{font:700 1.6rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--wine)}.cl-ok{color:var(--ok);font-weight:600}.cl-ko{color:var(--bad);font-weight:600}
+.bacsw{display:flex;gap:6px;margin:-6px 0 14px}.bacsw button{border:2px solid #fff;color:#fff;min-height:40px;padding:6px 14px;border-radius:9px;font-weight:600;opacity:.75}.bacsw #b-cui{background:#1f4e8c}.bacsw #b-csr{background:#d4487f}.bacsw button.on{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.55)}.bacsw button.on::before{content:"✓ "}
+.side-top{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+#nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;opacity:.85}
+#nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+#nav a[aria-current=page]{background:var(--bg);color:var(--head);opacity:1}
+body[data-role=prof] .el,body:not([data-role=prof]) .prof,body:not([data-role=prof]) .role{display:none!important}
+body[data-bac=CSR] .only-cui,body:not([data-bac=CSR]) .only-csr{display:none}
+.meter{display:flex;gap:6px;align-items:center;margin-bottom:16px}
+.meter span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;border:2px solid rgba(255,255,255,.55)}
+.meter span.done{background:var(--saf);border-color:var(--saf);color:#2a1a00}
+.meter span.mid{background:rgba(255,255,255,.22)}
+.meter small{margin-left:6px;opacity:.9;font-size:14px}
+section[data-v]{display:none}section[data-v].on{display:block}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+label small,.hint{font-weight:400;color:var(--mute);font-size:14px}
+input,select,textarea{width:100%;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--wine);background:var(--wine);color:var(--on-wine);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ghost,.btn.ghost{background:transparent;color:var(--wine)}
+button.sm,.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+label.btn{margin:4px 0 0;display:inline-flex;width:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:20px}
+.muted{color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:20px 0;border-radius:16px;overflow:hidden}
+.steps div{padding:20px;background:var(--panel);border-left:4px solid var(--bg)}
+.steps div:first-child{border-left:0}
+.steps b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:24px;color:var(--wine);margin-bottom:4px}
+.steps .now{background:var(--wine);color:var(--on-wine)}.steps .now b{color:var(--saf)}
+.big{font-family:"DM Serif Display",serif;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--wine)}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 30px;position:relative}
+ul.check li::before{content:"";position:absolute;left:0;top:9px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+ul.check li.y::before{background:var(--ok);border-color:var(--ok)}
+ul.check li.n{color:var(--mute)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 20px}
+.tabs button{background:transparent;color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--wine);color:var(--on-wine);border-color:var(--wine)}
+.tabs button i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+.tabs button i.mid{background:var(--saf)}.tabs button i.done{background:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:900px){.side{position:static;max-height:none}}
+.part{border-top:2px solid var(--line);padding-top:12px;margin-top:22px}
+.part h3 span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--wine);color:var(--on-wine);font:700 16px Inter,sans-serif;margin-right:8px;vertical-align:3px}
+details{background:var(--panel);border-radius:10px;padding:2px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--wine);min-height:44px;display:flex;align-items:center}
+.ex{font-size:15px;color:var(--mute);font-style:italic;padding-bottom:10px;white-space:pre-wrap;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 16px;font-size:15px;padding-bottom:10px}
+.q b{color:var(--wine)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.tip{border-left:4px solid var(--saf);padding:8px 14px;background:var(--panel);border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+.retour{border-left:4px solid var(--wine);background:var(--panel);padding:12px 16px;border-radius:0 12px 12px 0;margin:0 0 16px}
+.retour b{color:var(--wine)}
+.wc{font-size:13px;color:var(--mute);text-align:right;margin-top:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+table.ref td{vertical-align:middle}
+table.ref tr.sel td{background:var(--panel)}
+table.ref tr.sel td:nth-child(2){font-weight:700;color:var(--wine)}
+table.ref td:last-child{text-align:right;white-space:nowrap}
+.pole-h td{background:var(--wine);color:var(--on-wine);font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--line);white-space:nowrap}
+.pill.done{background:var(--ok);color:#fff}.pill.mid{background:var(--saf);color:#2a1a00}
+.timer{font-family:"DM Serif Display",serif;font-size:clamp(64px,12vw,120px);line-height:1;color:var(--wine);font-variant-numeric:tabular-nums}
+.timer.late{color:var(--bad)}
+.qcard{background:var(--wine);color:var(--on-wine);border-radius:16px;padding:24px;font-size:20px;min-height:120px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin-top:14px}
+.gal figure{margin:0;background:var(--panel);border-radius:10px;padding:8px;display:grid;gap:6px}
+.gal img,.gal .miss{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line)}
+.gal .miss{display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute);padding:8px}
+.gal input,.gal select{min-height:42px;padding:6px 8px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+/* Pages A4 */
+.doc{display:grid;gap:28px;justify-items:center;padding:8px 0}
+.pgs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pgs a{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:0 8px}
+.pgs a.over{background:var(--bad);color:#fff}
+.a4{container-type:inline-size;width:min(100%,794px);aspect-ratio:210/297;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.22);position:relative;overflow:hidden;scroll-margin-top:16px}
+.a4 .in{position:absolute;inset:6% 7% 8%;font-size:1.6cqw;line-height:1.4;overflow:hidden;display:flex;flex-direction:column}
+.a4 .ft{position:absolute;bottom:3%;left:7%;right:7%;display:flex;justify-content:space-between;gap:2cqw;font-size:1.4cqw;color:#777;border-top:1px solid #ddd;padding-top:.8cqw}
+.a4.over{outline:4px solid #b3261e}.a4 .warn{display:none}.a4.over .warn{display:inline;color:#b3261e;font-weight:700}
+.a4,.sl{--dc:#1f4e8c;--dl:#e6eef9;--dm:#cfe0f5}.a4.csr,.sl.csr{--dc:#d4487f;--dl:#fdedf4;--dm:#fbd9e7}
+.a4 h1{font-size:5.4cqw;color:var(--dc);margin:0 0 1cqw}.a4 h2{font-size:3.4cqw;color:var(--dc);margin:0 0 1.5cqw}
+.a4 p{margin:0;white-space:pre-wrap;max-width:none}
+.a4 table{width:100%;border-collapse:collapse;margin-bottom:1.2cqw}
+.a4 td,.a4 th{border:1px solid #999;padding:.6cqw .9cqw;font-size:1.5cqw;color:#111;vertical-align:top;text-align:left}
+.a4 th{background:var(--dl);color:var(--dc);font-weight:700}
+.a4 .box{border:1px solid #999;margin-top:1.4cqw;display:flex;flex-direction:column;flex:1 0 auto}
+.a4 .box>b{background:var(--dl);color:var(--dc);padding:.6cqw .9cqw;border-bottom:1px solid #999;font-size:1.7cqw}
+.a4 .box>p{padding:.9cqw 1cqw}
+.a4 .box.tx{flex:0 0 auto}
+.a4 .vide{color:#aaa;font-style:italic}
+.a4 .cover{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2cqw;border:.4cqw solid var(--dc);padding:4cqw}
+.a4 .cover img{max-width:75%;max-height:48cqw;object-fit:contain}
+.a4 .crit{display:grid;grid-template-columns:1.3fr 1fr;gap:1.4cqw;margin-top:1.4cqw;font-size:1.3cqw}
+.a4 .crit div{border:1px solid #999;padding:.8cqw}
+.a4 .ph{display:flex;gap:1.4cqw;margin-top:1.4cqw;flex:0 0 auto}
+.a4 .ph figure,.a4 .anx figure{margin:0;flex:1;border:1px solid #999;padding:.8cqw;display:flex;flex-direction:column;align-items:center}
+.a4 .ph img{width:100%;height:22cqw;object-fit:contain}
+.a4 figcaption{font-size:1.4cqw;margin-top:.6cqw;text-align:center}
+.a4 .anx{flex:1 0 auto;display:flex;flex-direction:column;gap:2cqw}
+.a4 .anx img{width:100%;height:56cqw;object-fit:contain}
+.a4 .anx figcaption{font-size:1.7cqw;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal>div{background:var(--bg);color:var(--ink);border-radius:16px;max-width:660px;width:100%;max-height:90vh;overflow:auto;padding:clamp(18px,4vw,28px)}
+.okline{display:flex;gap:12px;align-items:flex-start;font-weight:500;margin:14px 0}
+.okline input{width:22px;min-height:22px;margin-top:2px;flex:none;accent-color:var(--wine)}
+.locked{opacity:.45;pointer-events:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+footer.site{border-top:1px solid var(--line);padding:20px max(5vw,16px);color:var(--mute);font-size:14px}
+footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer.site a{color:var(--wine);font-weight:600}
+.busy{opacity:.6;pointer-events:none}
+#stage{position:fixed;left:-30000px;top:0;width:1280px}
+#stage .a4{width:794px;box-shadow:none;outline:0}
+#stage .warn{display:none!important}
+.sl{width:1280px;height:720px;background:#fff;color:#1c1416;font:24px/1.4 Inter,sans-serif;position:relative;overflow:hidden;display:flex;border-top:18px solid var(--dc)}
+.sl .tx{flex:1;padding:48px 56px 70px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sl .im{width:44%;padding:40px 48px 70px 0;display:flex;flex-direction:column;gap:16px}
+.sl .im img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:12px}
+.sl .k{font-size:20px;font-weight:700;color:var(--dc)}
+.sl h1{font:56px/1.05 "DM Serif Display",Georgia,serif;color:#1c1416;margin:0}
+.sl h2{font:40px/1.1 "DM Serif Display",Georgia,serif;margin:0}
+.sl .acc{background:var(--dl);border-left:8px solid #f2a900;padding:12px 18px;font-weight:600;font-size:22px}
+.sl ul{margin:0;padding-left:28px}.sl li{margin:6px 0}
+.sl p{margin:0;max-width:none}
+.sl .ft{position:absolute;left:56px;right:56px;bottom:22px;display:flex;justify-content:space-between;font-size:16px;color:#8a7a7e}
+.sl.cov{background:var(--dc);color:#fff;border:0}.sl.cov h1,.sl.cov h2{color:#fff}.sl.cov .k{color:#f2a900}.sl.cov .ft{color:var(--dm)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@page{size:A4;margin:0}
+@media print{header,footer,.noprint,.toast,.side,#stage{display:none!important}section[data-v]:not(.on){display:none!important}.band{padding:0!important}.two{display:block}.doc{display:block;padding:0}.a4{width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none;outline:0!important;page-break-after:always;break-after:page}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="band"><div class="wrap">
+  <div class="top">
+   <div>
+    <div class="who" id="who">Bac Pro Cuisine — épreuve E22</div>
+    <h1 class="el">Mon dossier professionnel E22</h1>
+    <h1 class="prof">Espace professeur E22</h1>
+    <p class="el">Choisis tes compétences, raconte tes situations de stage, ajoute tes photos, puis entraîne-toi à l'oral.</p>
+    <p class="prof">Suivez l'avancée de chaque élève, relisez son dossier page par page et renvoyez-lui vos commentaires.</p>
+   </div>
+   <div class="side-top">
+    <div class="role" role="group" aria-label="Je suis"><button id="r-el" type="button">Je suis élève</button><button id="r-prof" type="button">Je suis professeur</button></div>
+    <div class="bacsw el" role="group" aria-label="Mon bac pro"><button id="b-cui" type="button" aria-pressed="false">Cuisine</button><button id="b-csr" type="button" aria-pressed="false">Salle · CSR</button></div>
+    <div class="meter el" id="meter" aria-label="Avancement des fiches"></div>
+   </div>
+  </div>
+  <nav id="nav" aria-label="Sections">
+   <a class="el" href="#accueil">Comprendre l'épreuve</a>
+   <a class="el" href="#profil">Mon profil</a>
+   <a class="el" href="#entreprises">Mes entreprises</a>
+   <a class="el" href="#journal">Journal de PFMP</a>
+   <a class="el" href="#fiches">Fiches bilan</a>
+   <a class="el" href="#conclusion">Conclusion</a>
+   <a class="el" href="#oral">Préparer l'oral</a>
+   <a class="el" href="#export">Mon dossier</a>
+   <a class="prof" href="#classe">Suivi de classe</a>
+   <a class="prof" href="#corriger">Relire un dossier</a>
+   <a class="prof" href="#guide">Guide et référentiel</a>
+   <a href="#confidentialite">Confidentialité</a>
+  </nav>
+ </div></div>
+</header>
+
+<main>
+<!-- ===================== ÉLÈVE ===================== -->
+<section data-v="accueil" class="band"><div class="wrap">
+ <div class="g2" style="align-items:start">
+  <div>
+   <h2>Un oral pour prouver tes compétences</h2>
+   <p>À l'E22 (coefficient 3), tu présentes un dossier construit à partir de <b>tes vraies activités en entreprise</b>. Le jury note ta soutenance orale : tu dois montrer, avec des faits précis, que tu es compétent. On ne peut pas se déclarer compétent, il faut le démontrer.</p>
+   <div class="tip">Le jury te posera des questions comme « Qu'as-tu fait exactement ? », « Comment ? », « Pourquoi ? ». Plus ta fiche décrit des faits réels et précis, plus l'oral sera facile.</div>
+   <h3 style="margin-top:22px">Ce que tu fais dans l'application</h3>
+   <ul class="check">
+    <li class="y">Tu remplis la carte d'identité de chaque entreprise de stage</li>
+    <li class="y">Tu notes tes tâches dans le journal de PFMP</li>
+    <li class="y">Pour chaque fiche, tu choisis ta compétence dans le tableau du référentiel</li>
+    <li class="y">Tu écris ton texte, guidé par des questions et des exemples</li>
+    <li class="y">Tu prends tes photos ou tu joins tes documents</li>
+    <li class="y">Tu vois ton dossier en 12 pages et tu l'envoies à ton professeur</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Le dossier en chiffres</h3>
+   <div class="g3" style="gap:8px 16px">
+    <div><div class="big">12</div>pages max. hors annexes</div>
+    <div><div class="big">5</div>fiches bilan de compétences, une par pôle</div>
+    <div><div class="big">10′</div>d'exposé, puis 20′ max. d'échanges avec le jury</div>
+    <div><div class="big">/30</div>par situation d'évaluation</div>
+   </div>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">Ton calendrier sur 3 ans (en CCF)</h3>
+ <div class="steps" id="steps">
+  <div data-y="Seconde"><b>Seconde</b>Pendant tes PFMP, repère avec ton tuteur et tes professeurs les situations intéressantes. Remplis ton journal et la carte d'identité de chaque entreprise.</div>
+  <div data-y="Première"><b>Première</b>Rédige les fiches des pôles 1, 2 et 5. Situation 1 au 2<sup>nd</sup> semestre : oral sur 1 compétence, devant <span class="only-cui">ton professeur de cuisine</span><span class="only-csr">ton professeur de service et commercialisation</span> et ton professeur de sciences appliquées.</div>
+  <div data-y="Terminale"><b>Terminale</b>Rédige les fiches des pôles 3 et 4. Situation 2 au 2<sup>nd</sup> semestre : oral sur 2 compétences, devant <span class="only-cui">un professeur de service et commercialisation</span><span class="only-csr">un professeur de spécialité (service ou cuisine)</span> et ton professeur de gestion.</div>
+ </div>
+ <p class="hint">En épreuve ponctuelle : un seul oral de 30 minutes en fin de formation, sur 3 compétences choisies par le jury parmi les 5 de ton dossier. Sans dossier, la note est zéro.</p>
+ <div class="g2" style="margin-top:20px">
+  <div>
+   <h3>Ce que contient ton dossier</h3>
+   <ul class="check">
+    <li class="y">Une page de garde : nom, prénom, bac pro, établissement, session, illustration</li>
+    <li class="y">Une page de présentation de toi et de ton cursus</li>
+    <li class="y">5 fiches bilan de compétences de 2 pages chacune</li>
+    <li class="y">Une page de conclusion</li>
+    <li class="y">Des annexes : fiches techniques, plans, procédures, photos, cartes et menus</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Ce que le jury évalue</h3>
+   <ul class="check" id="crit-list"></ul>
+  </div>
+ </div>
+ <p class="hint" style="margin-top:20px">Ces informations reprennent les documents d'aide des académies (Versailles, Bordeaux, Aix-Marseille). Ton établissement peut avoir ses propres consignes : vérifie avec tes professeurs.</p>
+ <div class="row" style="margin-top:12px"><a class="btn" href="#profil">Commencer par mon profil</a></div>
+</div></section>
+
+<section data-v="profil" class="band"><div class="wrap">
+ <div class="card" id="cl-box" style="margin-bottom:22px"></div>
+ <h2>Mon profil et mon cursus</h2>
+ <p class="muted">Ces informations servent pour la page de garde et la page de présentation de ton dossier.</p>
+ <div class="g2">
+  <div><label for="p-nom">Nom</label><input id="p-nom" data-k="p.nom" autocomplete="family-name"></div>
+  <div><label for="p-prenom">Prénom</label><input id="p-prenom" data-k="p.prenom" autocomplete="given-name"></div>
+  <div><label for="p-bac">Mon bac pro</label><select id="p-bac" data-k="p.bac"><option value="Cuisine">Cuisine</option><option value="CSR">CSR · Commercialisation et services en restauration</option></select></div>
+  <div><label for="p-classe">Classe actuelle</label><select id="p-classe" data-k="p.classe"><option>Seconde</option><option>Première</option><option>Terminale</option></select></div>
+  <div><label for="p-etab">Établissement</label><input id="p-etab" data-k="p.etab"></div>
+  <div><label for="p-session">Session de l'examen</label><input id="p-session" data-k="p.session" placeholder="ex. 2028"></div>
+  <div><label for="p-mode">Mode d'évaluation</label><select id="p-mode" data-k="p.mode"><option value="ccf">CCF (2 situations)</option><option value="ponctuel">Épreuve ponctuelle</option></select></div>
+ </div>
+ <label for="p-cursus">Mon parcours <small>— ta scolarité avant le bac pro, pourquoi tu as choisi ce métier, tes PFMP, extras, jobs d'été, concours…</small></label>
+ <textarea id="p-cursus" data-k="p.cursus" rows="6"></textarea>
+ <div class="wc" data-wc="p.cursus"></div>
+ <label for="p-projet">Mon projet professionnel <small>— après le bac : BTS, mention complémentaire, emploi, saison, étranger…</small></label>
+ <textarea id="p-projet" data-k="p.projet" rows="4"></textarea>
+ <label>Illustration de ma page de garde <small>— une photo d'un de tes plats</small></label>
+ <div class="row"><label class="btn" for="p-up">Choisir une image</label><input type="file" id="p-up" accept="image/*" hidden><label class="btn ghost" for="p-cam">Prendre une photo</label><input type="file" id="p-cam" accept="image/*" capture="environment" hidden><button class="ghost sm" id="p-del" hidden>Retirer l'image</button></div>
+ <div id="p-ill" style="margin-top:10px"></div>
+</div></section>
+
+<section data-v="entreprises" class="band"><div class="wrap">
+ <h2>Carte d'identité de mes entreprises</h2>
+ <p class="muted">Une carte par PFMP. Remplis-la pendant ton stage et demande à ton tuteur ce que tu ne trouves pas. Ces informations pré-rempliront tes fiches.</p>
+ <div class="tabs" id="ent-tabs"></div>
+ <div id="ent-form"></div>
+</div></section>
+
+<section data-v="journal" class="band"><div class="wrap">
+ <h2>Journal de PFMP</h2>
+ <p class="muted">Note chaque jour les tâches qui pourraient devenir une fiche. Tu choisiras plus tard les meilleures situations.</p>
+ <div class="card">
+  <div class="g2">
+   <div><label for="j-date">Date</label><input id="j-date" type="date"></div>
+   <div><label for="j-ent">Entreprise</label><select id="j-ent"></select></div>
+   <div><label for="j-pole">Pôle concerné <small>(si tu sais)</small></label><select id="j-pole"></select></div>
+   <div><label for="j-serv">Service</label><select id="j-serv"><option>Midi</option><option>Soir</option><option>Midi et soir</option><option>Hors service</option></select></div>
+  </div>
+  <label for="j-txt">Ce que j'ai fait <small>— avec qui, comment, avec quel matériel, quel résultat</small></label>
+  <textarea id="j-txt" rows="3"></textarea>
+  <div class="row" style="margin-top:12px"><button id="j-add">Ajouter au journal</button></div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table class="stack" id="j-tab"><thead><tr><th>Date</th><th>Entreprise</th><th>Pôle</th><th>Tâche</th><th></th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:32px">Documents à collecter pour mes annexes</h3>
+ <p class="muted">Demande toujours l'autorisation à ton tuteur avant d'intégrer un document de l'entreprise.</p>
+ <div class="g3" id="docs"></div>
+</div></section>
+
+<section data-v="fiches" class="band"><div class="wrap">
+ <h2>Mes fiches bilan de compétences</h2>
+ <p class="muted">5 fiches, une par pôle. Choisis ta compétence dans le tableau, puis décris une situation réelle vécue en entreprise.</p>
+ <div class="tabs" id="f-tabs"></div>
+ <div class="two">
+  <div id="f-form"></div>
+  <aside class="side"><div class="card" id="f-check"></div></aside>
+ </div>
+</div></section>
+
+<section data-v="conclusion" class="band"><div class="wrap">
+ <h2>Ma conclusion</h2>
+ <p class="muted">Une page. Fais le bilan de ce que tu as appris, de tes progrès et de ton projet.</p>
+ <div class="g2" style="align-items:start">
+  <div>
+   <label for="c-txt">Ma conclusion</label>
+   <textarea id="c-txt" data-k="c.txt" rows="14"></textarea>
+   <div class="wc" data-wc="c.txt"></div>
+  </div>
+  <div class="card">
+   <h3>Pour t'aider</h3>
+   <ul>
+    <li>Quelles compétences as-tu le plus développées ? Donne un exemple.</li>
+    <li>Quelle difficulté as-tu surmontée, et comment ?</li>
+    <li>Quelle situation t'a le plus marqué, et pourquoi ?</li>
+    <li>Qu'est-ce qui a changé dans ta façon de travailler depuis la seconde ?</li>
+    <li>Comment suis-tu l'évolution de ton métier (salons, réseaux, chefs, concours, nouveaux produits) ?</li>
+    <li>Comment ces expériences préparent-elles ton projet professionnel ?</li>
+   </ul>
+   <button class="ghost sm" id="c-plan">Insérer un plan à compléter</button>
+  </div>
+ </div>
+</div></section>
+
+<section data-v="oral" class="band"><div class="wrap">
+ <h2>Préparer l'oral</h2>
+ <div class="g2" style="align-items:start">
+  <div class="card">
+   <h3>Chronomètre de l'exposé</h3>
+   <p class="muted" style="margin-top:0">10 minutes maximum. Le jury ne t'interrompt pas pendant l'exposé.</p>
+   <div class="timer" id="t-val">10:00</div>
+   <div class="bar"><i id="t-bar" style="width:0%"></i></div>
+   <div class="row" style="margin-top:14px">
+    <button id="t-go">Démarrer</button><button class="ghost" id="t-reset">Remettre à zéro</button>
+    <select id="t-len" style="width:auto" aria-label="Durée"><option value="600">10 min (exposé)</option><option value="300">5 min (CCF, 1 compétence)</option><option value="900">15 min (CCF complet)</option></select>
+   </div>
+   <h3 style="margin-top:24px">Mon plan d'exposé</h3>
+   <ol id="plan"></ol>
+   <h3 style="margin-top:24px">Mon diaporama</h3>
+   <p class="muted" style="margin-top:0">Écris 3 ou 4 mots-clés par fiche, un par ligne : ils s'affichent sur ta diapo avec tes photos. Sans mots-clés, le début de ta description est utilisé.</p>
+   <div id="o-cles"></div>
+   <div class="row" style="margin-top:12px"><button id="o-slides">Télécharger mon diaporama (PDF)</button></div>
+  </div>
+  <div>
+   <h3>Entraîne-toi aux questions du jury</h3>
+   <div class="row" style="margin-bottom:12px">
+    <select id="q-type" style="width:auto" aria-label="Type de question"><option value="all">Toutes les questions</option><option value="expl">Explicitation (faits)</option><option value="pro">Compétence et pôle</option><option value="refl">Recul et analyse</option><option value="veille">Veille et évolution</option></select>
+    <button id="q-new">Nouvelle question</button>
+   </div>
+   <div class="qcard" id="q-txt">Clique sur « Nouvelle question » pour t'entraîner.</div>
+   <label for="q-rep">Ma réponse <small>— écris-la, puis dis-la à voix haute</small></label>
+   <textarea id="q-rep" rows="4"></textarea>
+   <div class="row" style="margin-top:10px"><button class="ghost sm" id="q-save">Garder cette réponse</button></div>
+   <div id="q-saved" style="margin-top:14px"></div>
+   <div class="tip">Le jour J : regarde le jury, parle au « je », cite des chiffres (couverts, quantités, températures, prix), montre tes annexes au bon moment. Si tu ne sais pas, dis ce que tu ferais et pourquoi.</div>
+  </div>
+ </div>
+</div></section>
+
+<section data-v="export" class="band"><div class="wrap">
+ <div class="noprint">
+  <h2>Mon dossier complet</h2>
+  <div id="x-retour"></div>
+  <div class="g2" style="align-items:start">
+   <div>
+    <p class="muted" style="margin-top:0">Ton dossier page par page, au format A4 : une page de garde, 12 pages (présentation, 5 fiches de 2 pages, conclusion), puis les annexes.</p>
+    <div class="row">
+     <button id="x-pdf">Télécharger mon dossier en PDF</button>
+     <button class="ghost" id="x-slides">Télécharger le diaporama de l'oral (PDF)</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+     <button class="ghost sm" id="x-print">Imprimer</button>
+     <button class="ghost sm" id="x-html">Copier pour Word</button>
+    </div>
+    <p class="hint">Une fois téléchargés, les PDF s'ouvrent sans internet : garde-les sur ton téléphone ou une clé USB pour l'oral.</p>
+   </div>
+   <div class="card">
+    <h3>Envoyer à mon professeur</h3>
+    <p style="margin-top:0" id="x-cloud"></p>
+    <details><summary>Autre moyen : copier-coller</summary>
+    <p>Clique, puis colle dans un message ENT ou un mail à ton professeur.</p>
+    <div class="row"><button id="s-send">Copier mon dossier avec photos</button><button class="ghost sm" id="s-send-lite">Sans les photos (plus léger)</button></div></details>
+   </div>
+  </div>
+  <p class="hint" id="x-pages"></p>
+  <div class="pgs" id="x-nav" role="navigation" aria-label="Pages du dossier"></div>
+  <details>
+   <summary>J'ai reçu le retour de mon professeur</summary>
+   <label for="r-paste">Colle ici le retour de ton professeur</label>
+   <textarea id="r-paste" rows="3"></textarea>
+   <div class="row" style="margin:10px 0 14px"><button class="sm" id="r-load">Afficher le retour</button></div>
+  </details>
+  <details>
+   <summary>Sauvegarder ou changer d'appareil</summary>
+   <p>Ton travail est enregistré dans ce navigateur uniquement. Copie ta sauvegarde après chaque séance et envoie-la-toi par mail. Sur un autre appareil, colle-la ici pour retrouver ton travail.</p>
+   <div class="row"><button class="sm" id="b-copy">Copier ma sauvegarde</button><label class="btn ghost sm" for="b-file">Ouvrir un fichier de sauvegarde</label><input type="file" id="b-file" accept=".json,.txt,application/json,text/plain" hidden></div>
+   <label for="b-paste">Ou colle une sauvegarde ici</label>
+   <textarea id="b-paste" rows="3"></textarea>
+   <div class="row" style="margin:10px 0 14px"><button class="sm ghost" id="b-load">Restaurer cette sauvegarde</button><button class="sm ghost" id="b-reset">Tout effacer</button></div>
+  </details>
+ </div>
+ <div class="doc" id="doc" style="margin-top:18px"></div>
+</div></section>
+
+<!-- ===================== PROFESSEUR ===================== -->
+<section data-v="classe" class="band"><div class="wrap">
+ <div class="card" id="kc-box" style="margin-bottom:24px"></div>
+ <div class="g2" style="align-items:start">
+  <div>
+   <h3>Autre moyen : copier-coller</h3>
+   <p>Si un élève ne peut pas rejoindre la classe en ligne, chaque élève clique sur <b>Mon dossier → Envoyer à mon professeur</b> et vous colle son dossier dans un message ENT ou un mail. Collez-le ici : l'élève apparaît dans le tableau. Un nouvel envoi du même élève remplace l'ancien.</p>
+  </div>
+  <div class="card">
+   <label for="k-paste" style="margin-top:0">Coller le dossier d'un élève</label>
+   <textarea id="k-paste" rows="3"></textarea>
+   <div class="row" style="margin-top:10px"><button id="k-add">Ajouter à ma classe</button><label class="btn ghost sm" for="k-file">Ouvrir des fichiers</label><input type="file" id="k-file" multiple accept=".json,.txt,application/json,text/plain" hidden></div>
+  </div>
+ </div>
+ <div class="row" style="margin:24px 0 6px;justify-content:space-between"><h3 id="k-count" style="margin:0"></h3><input id="k-q" type="search" placeholder="Rechercher un élève" aria-label="Rechercher un élève" style="max-width:280px"></div>
+ <div class="scroll"><table class="stack" id="k-tab"><thead><tr><th>Élève</th><th>Classe</th><th>Pôle 1</th><th>Pôle 2</th><th>Pôle 5</th><th>Pôle 3</th><th>Pôle 4</th><th>Photos</th><th>Reçu le</th><th></th></tr></thead><tbody></tbody></table></div>
+ <p class="hint">Chaque fiche est notée sur 12 points de vérification (compétence choisie, description détaillée, chiffres, vocabulaire, auto-évaluation, annexes…). Vert : prête à relire. Jaune : en cours.</p>
+ <div class="row"><button class="ghost sm" id="k-demo">Ajouter un élève d'exemple pour tester</button><button class="ghost sm" id="k-clear">Effacer toute la classe</button></div>
+ <div class="tip">Les dossiers reçus sont gardés dans ce navigateur pour être relus hors ligne. Utilisez votre poste personnel, et en fin d'année supprimez la classe en ligne puis effacez la classe ici. <a href="#confidentialite">Confidentialité</a></div>
+</div></section>
+
+<section data-v="corriger" class="band"><div class="wrap">
+ <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Relire un dossier</h2><select id="k-sel" style="max-width:340px" aria-label="Choisir un élève"></select></div>
+ <div id="k-none" class="empty card">Aucun élève pour l'instant. Ajoutez un dossier dans « Suivi de classe ».</div>
+ <div class="two" id="k-two">
+  <div>
+   <div class="row" style="margin-bottom:6px"><button class="ghost sm" id="k-pdf">Télécharger ce dossier en PDF</button><button class="ghost sm" id="k-slides">Télécharger son diaporama (PDF)</button></div>
+   <p class="hint" id="k-info"></p>
+   <div class="pgs" id="k-nav" role="navigation" aria-label="Pages du dossier de l'élève"></div>
+   <div class="doc" id="k-doc"></div>
+  </div>
+  <aside class="side"><div class="card" id="k-rev"></div></aside>
+ </div>
+</div></section>
+
+<section data-v="guide" class="band"><div class="wrap">
+ <h2>Guide du professeur</h2>
+ <div class="steps">
+  <div><b>1. Partager</b>Diffusez le lien chef-e22.github.io/dossier-e22 (ENT, QR code). Les élèves arrivent directement dans leur vue. Pour vous, ouvrez le lien professeur : chef-e22.github.io/dossier-e22/?prof (ne le donnez pas aux élèves). Connectez-vous, créez la classe et écrivez son code au tableau : chaque élève l'entre dans Mon profil.</div>
+  <div><b>2. Faire travailler</b>En PFMP : carte d'identité et journal. En classe : rédaction des fiches, photos, vérification automatique.</div>
+  <div><b>3. Relire</b>Les dossiers arrivent tout seuls : cliquez sur « Recevoir les dossiers » dans Suivi de classe, puis relisez page par page et positionnez les critères.</div>
+  <div><b>4. Renvoyer</b>Cliquez sur « Envoyer mon retour à l'élève » : vos commentaires s'affichent dans son application, sur chaque fiche.</div>
+ </div>
+ <div class="g2" style="align-items:start">
+  <div>
+   <h3>Organisation de l'épreuve en CCF</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>Situation</th><th>Quand</th><th>Contenu</th><th>Jury</th></tr></thead><tbody>
+    <tr><td>Situation 1</td><td>2<sup>nd</sup> semestre de Première</td><td>1 compétence des pôles 1, 2 ou 5</td><td>Professeur de spécialité (cuisine en Bac Pro Cuisine ; service et commercialisation en CSR) et professeur de sciences appliquées</td></tr>
+    <tr><td>Situation 2</td><td>2<sup>nd</sup> semestre de Terminale</td><td>2 compétences des pôles 3 et 4</td><td>Professeur de spécialité (service et commercialisation, ou cuisine) et professeur de gestion appliquée</td></tr>
+   </tbody></table></div>
+   <p class="hint">Chaque situation : 10 min d'exposé maximum, 20 min d'échanges maximum, notée sur 30. En ponctuel : un oral de 30 min sur 3 compétences choisies parmi les 5. Sans dossier, la note est zéro ; un dossier incomplet est évalué.</p>
+  </div>
+  <div class="card">
+   <h3>Conduire l'entretien d'explicitation</h3>
+   <p style="margin-top:0">L'objectif est de faire décrire au candidat ce qui s'est réellement passé, pour faire émerger les compétences mobilisées.</p>
+   <ul>
+    <li>Prendre connaissance du dossier avant la soutenance</li>
+    <li>Instaurer un climat de confiance, écoute active, neutralité bienveillante</li>
+    <li>Laisser le candidat exprimer les faits marquants, les aspects positifs, les difficultés, son rôle</li>
+    <li>Demander des exemples précis, reformuler, réclamer les solutions retenues</li>
+    <li>Relancer pendant les silences, remercier le candidat</li>
+   </ul>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">Tableau du référentiel (compétences évaluées à l'E22)</h3>
+ <div class="scroll" id="g-ref"></div>
+ <p class="hint">Sources : document d'aide au dossier E22 Cuisine (académie de Versailles, 2024) et recommandations E22 Cuisine et CSR (académie de Reims). Les compétences transversales (C5-2.5 en Première, C3-1.3 et C3-3.2 en Terminale) sont évaluées d'office à l'oral. Vérifiez avec le référentiel en vigueur.</p>
+</div></section>
+
+<!-- ===================== CONFIDENTIALITÉ ===================== -->
+<section data-v="confidentialite" class="band"><div class="wrap">
+ <h2>Confidentialité et autorisations</h2>
+ <p>Tout ce que tu écris et tes photos sont enregistrés <b>dans le navigateur de l'appareil que tu utilises</b>, et l'application marche sans internet. Si tu <b>rejoins ta classe en ligne</b> avec le code de ton professeur (et seulement dans ce cas), ton dossier et tes photos sont aussi enregistrés sur le serveur de l'application, hébergé <b>en France (Paris)</b> par Supabase, pour que ton professeur les lise et te réponde. Il n'y a ni publicité ni revente de données, et personne d'autre que toi et ton professeur ne peut lire ton dossier.</p>
+ <div class="g2" style="align-items:start">
+  <div class="card">
+   <h3>Pour l'élève</h3>
+   <ul>
+    <li><b>Qui voit ton dossier :</b> toi ; ton professeur (classe en ligne ou quand tu le lui envoies) ; le jury, le jour de l'épreuve.</li>
+    <li><b>Ce qui est enregistré en ligne :</b> ton prénom, ton nom, ton bac, le contenu de ton dossier, tes photos et les commentaires de ton professeur. Pas d'adresse e-mail ni de numéro de téléphone.</li>
+    <li><b>Combien de temps :</b> jusqu'à la fin de l'épreuve. Ton professeur supprime ensuite la classe en ligne, ce qui efface tous les dossiers et toutes les photos.</li>
+    <li><b>Ton code personnel</b> sert à retrouver ton dossier sur un autre appareil. Ne le donne à personne. Si tu le perds, ton professeur peut t'en donner un nouveau.</li>
+    <li><b>Autorisation de l'entreprise :</b> avant de mettre une photo ou un document de l'entreprise, fais signer le formulaire d'autorisation (onglet Mes entreprises).</li>
+    <li><b>Droit à l'image :</b> on ne doit reconnaître personne sur tes photos, sauf si la personne a signé son accord.</li>
+    <li><b>À ne jamais mettre :</b> noms ou coordonnées de clients, tickets ou factures nominatives, données de santé, informations que l'entreprise veut garder confidentielles.</li>
+    <li><b>Si tu es mineur :</b> parles-en à tes parents ; ils peuvent poser leurs questions à ton professeur.</li>
+    <li><b>Tes droits :</b> tu peux effacer ton dossier en ligne à tout moment (Mon profil → Effacer mon dossier en ligne), effacer tout ce qui est sur ton appareil (Mon dossier → Sauvegarder ou changer d'appareil → Tout effacer), et demander à ton professeur de retirer ton dossier de sa classe.</li>
+    <li><b>Ordinateur partagé :</b> au CDI ou en salle informatique, efface ton travail en partant après avoir copié ta sauvegarde.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Pour le professeur</h3>
+   <ul>
+    <li><b>Classe en ligne :</b> les dossiers sont stockés dans une base Supabase en région Paris (UE). Chaque élève ne peut lire que son dossier ; vous ne lisez que les dossiers de vos classes. Les élèves n'ont pas de compte e-mail : un code classe et un code personnel suffisent.</li>
+    <li>Votre compte professeur (e-mail et mot de passe) ne s'active qu'avec le code professeur. Ne le donnez qu'à vos collègues.</li>
+    <li>Les dossiers reçus sont aussi gardés dans le navigateur de votre poste pour la relecture hors ligne. Évitez un poste partagé.</li>
+    <li>Ne gardez que ce qui sert à l'épreuve. Après l'épreuve, supprimez la classe en ligne (Suivi de classe → Supprimer la classe), ce qui efface tous ses dossiers et photos, puis effacez la classe dans ce navigateur.</li>
+    <li>Faites signer par chaque entreprise le formulaire d'autorisation généré par l'application, et conservez-le avec les conventions de PFMP.</li>
+    <li>Informez les élèves et leurs familles de l'usage de cet outil, et faites valider ce traitement par votre chef d'établissement et le délégué à la protection des données (DPD) de votre académie.</li>
+    <li>La page de l'application est publiée sur GitHub Pages (chef-e22.github.io). GitHub ne reçoit que la visite de la page, comme tout site web : les dossiers et les photos ne passent pas par GitHub.</li>
+    <li>Ce traitement de données d'élèves (souvent mineurs) doit être validé par votre chef d'établissement et le délégué à la protection des données (DPD) de votre académie avant l'utilisation avec une classe, et les familles doivent en être informées.</li>
+   </ul>
+  </div>
+ </div>
+ <p class="hint">Ces conseils ne remplacent pas l'avis du DPD de votre académie.</p>
+ <div class="row el"><button class="ghost" id="c-reshow">Relire l'information de départ</button></div>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><span>Application conçue par <b>Mohamed Idhamou</b> · Dossier professionnel E22, Bac Pro Cuisine et CSR</span><a href="#confidentialite">Confidentialité et autorisations</a></div></footer>
+
+<div class="modal" id="m-rgpd" role="dialog" aria-modal="true" aria-labelledby="m-t"><div>
+ <h2 id="m-t">Avant de commencer</h2>
+ <p>Bienvenue dans l'application de ton dossier E22. Quelques règles importantes :</p>
+ <ul>
+  <li>Ton travail est enregistré <b>sur cet appareil</b>. Il part sur le serveur de la classe (en France) seulement si tu rejoins ta classe en ligne avec le code de ton professeur.</li>
+  <li>Seuls toi et ton professeur pouvez lire ton dossier en ligne. Tu peux l'effacer quand tu veux.</li>
+  <li>Avant d'utiliser une photo ou un document de l'entreprise, tu demandes l'accord de ton tuteur (formulaire à faire signer dans « Mes entreprises »).</li>
+  <li>On ne doit reconnaître personne sur tes photos sans son accord, et aucun nom de client ne doit apparaître.</li>
+  <li>Sur un ordinateur partagé, copie ta sauvegarde puis efface ton travail en partant.</li>
+ </ul>
+ <label for="m-bac">Je prépare le bac pro</label>
+ <select id="m-bac" style="margin-bottom:12px"><option value="Cuisine">Cuisine</option><option value="CSR">CSR · Commercialisation et services en restauration</option></select>
+ <label class="okline" for="m-ok"><input type="checkbox" id="m-ok"><span>J'ai lu et compris ces règles.</span></label>
+ <div class="row"><button id="m-go" disabled>Commencer</button><a href="#confidentialite" id="m-more" class="btn ghost">En savoir plus</a></div>
+</div></div>
+<div id="stage" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
+const AUTEUR='Mohamed Idhamou';
+const BACNOM={Cuisine:'Cuisine',CSR:'Commercialisation et services en restauration'};
+const bacOf=st=>st?.p?.bac==='CSR'?'CSR':'Cuisine';
+
+/* ---------- Référentiel E22, bac pro Cuisine ---------- */
+const POLES_CUI={
+ 1:{nom:'Organisation et production culinaire',an:'Première',c:[['C1-1 Organiser la production',['C1-1.5 Optimiser l\'organisation de la production']],['C1-3 Cuisiner',['C1-3.7 Optimiser la production']]]},
+ 2:{nom:'Communication et commercialisation en restauration',an:'Première',c:[['C2-1 Entretenir des relations professionnelles',['C2-1.2 Communiquer avec les fournisseurs, des tiers']],['C2-2 Communiquer à des fins commerciales',['C2-2.1 Communiquer avant le service avec le personnel de salle','C2-2.3 Communiquer avec la clientèle','C2-2.4 Gérer les réclamations et les objections éventuelles']]]},
+ 3:{nom:'Animation et gestion d\'équipe en restauration',an:'Terminale',c:[['C3-1 Animer une équipe',['C3-1.3 S\'inscrire (ou inscrire le personnel) dans un dispositif de formation continue tout au long de la vie','C3-1.4 Gérer les aléas de fonctionnement liés au personnel']],['C3-2 Optimiser les performances de l\'équipe',['C3-2.2 Analyser les écarts entre le prévisionnel et le réalisé avec l\'aide de son supérieur hiérarchique','C3-2.3 Proposer et/ou mettre en œuvre les actions d\'optimisation et/ou correctives']],['C3-3 Rendre compte du suivi de ses activités et de ses résultats',['C3-3.2 Présenter oralement la synthèse']]]},
+ 4:{nom:'Gestion des approvisionnements et d\'exploitation en restauration',an:'Terminale',c:[['C4-1 Recenser les besoins d\'approvisionnement',['C4-1.2 Participer à l\'élaboration d\'un cahier des charges','C4-1.3 Participer à la planification des commandes et des livraisons']],['C4-2 Contrôler les mouvements de stocks',['C4-2.4 Mettre à jour les stocks avec les documents et outils de gestion appropriés','C4-2.5 Réaliser un inventaire','C4-2.6 Repérer et traiter les anomalies dans la gestion des stocks et des matériels de stockage']],['C4-3 Maîtriser les coûts',['C4-3.1 Participer à la régulation des consommations des denrées et des boissons','C4-3.2 Améliorer la productivité','C4-3.3 Contribuer à la maîtrise des frais généraux liés à l\'activité','C4-3.4 Calculer et analyser les écarts de coûts entre le prévisionnel et le réalisé','C4-3.5 Exploiter des outils de gestion']],['C4-4 Analyser les ventes',['C4-4.1 Contribuer à la fixation des prix','C4-4.2 Suivre le chiffre d\'affaires, la fréquentation, l\'addition moyenne','C4-4.3 Mesurer la contribution des plats à la marge brute','C4-4.4 Gérer les invendus','C4-4.5 Mesurer la réaction face à l\'offre « prix »','C4-4.6 Mesurer et analyser les écarts de chiffre d\'affaires entre le prévisionnel et le réalisé']]]},
+ 5:{nom:'Démarche qualité en restauration',an:'Première',c:[['C5-1 Appliquer la démarche qualité',['C5-1.1 Être à l\'écoute de la clientèle']],['C5-2 Maintenir la qualité globale',['C5-2.4 Gérer les aléas liés aux défauts de qualité','C5-2.5 S\'inscrire dans une démarche de veille, de recherche et de développement']]]}
+};
+/* ---------- Référentiel E22, bac pro CSR (recommandations E22, académie de Reims) ---------- */
+const POLES_CSR={
+ 1:{nom:'Accueil, commercialisation et communication en restauration',an:'Première',c:[['C1-1 Prendre en charge la clientèle',['C1-1.1 Gérer les réservations individuelles et de groupe','C1-1.6 Mesurer la satisfaction du client et fidéliser la clientèle','C1-1.7 Gérer les réclamations et les objections éventuelles']],['C1-2 Entretenir des relations professionnelles',['C1-2.1 Communiquer avant le service avec les équipes','C1-2.4 Communiquer avec les fournisseurs, les tiers']]]},
+ 2:{nom:'Organisation et services en restauration',an:'Première',c:[['C2-2 Gérer le service',['C2-2.1 Participer à l\'organisation avec les autres services (cuisine, bar, office, lingerie, réception, services techniques…)','C2-2.3 Optimiser le service']]]},
+ 3:POLES_CUI[3],
+ 4:POLES_CUI[4],
+ 5:{nom:'Démarche qualité en restauration',an:'Première',c:[['C5-2 Maintenir la qualité globale',['C5-2.4 Gérer les aléas liés aux défauts de qualité','C5-2.5 S\'inscrire dans une démarche de veille, de recherche et de développement']]]}
+};
+const REF={Cuisine:POLES_CUI,CSR:POLES_CSR};
+const ORDER=[1,2,5,3,4];
+const SA_CUI={1:'Sciences appliquées possibles : les liaisons chaude et froide (plats témoins, étapes temps et température, contrôles, documents pour les services vétérinaires).',2:'Sciences appliquées possibles : sécurité alimentaire (protocole de nettoyage, documents de contrôle) ou équilibre alimentaire (menu équilibré selon le PNNS, critique d\'une formule repas).',5:'Sciences appliquées possibles : qualités organoleptiques d\'un plat et facteurs d\'ambiance, ou mentions obligatoires d\'une étiquette.'};
+const SA_CSR={1:'Sciences appliquées possibles : l\'information du client sur les allergènes (les 14 allergènes à déclarer, affichage de la carte) ou les facteurs d\'ambiance de la salle (lumière, bruit, température).',2:'Sciences appliquées possibles : hygiène du service (plateaux de fromages, desserts, chaîne du froid, températures de service des boissons) ou prévention des risques (port de charges, TMS).',5:'Sciences appliquées possibles : qualités organoleptiques d\'un vin ou d\'un plat (dégustation, défauts comme le goût de bouchon) ou mentions obligatoires d\'une étiquette de boisson.'};
+const SAS={Cuisine:SA_CUI,CSR:SA_CSR};
+const CRIT=['La précision et la concision de l\'information','L\'utilisation d\'un vocabulaire professionnel','Les éléments apportés pour attester la maîtrise des compétences','L\'aptitude à argumenter et à convaincre','La pertinence des réponses formulées','La richesse et la diversité des situations exploitées','La prise en compte des évolutions technologiques et scientifiques','La clarté et la rigueur de l\'expression orale'];
+const VOCAB=['brigade','mise en place','fiche technique','bon de commande','bon d\'économat','HACCP','traçabilité','DLC','DDM','marche en avant','plat témoin','cellule de refroidissement','liaison froide','liaison chaude','envoi','dressage','chef de partie','commis','second','chef de rang','maître d\'hôtel','couverts','ticket moyen','coût matière','marge brute','ratio','inventaire','stock','FIFO','PEPS','fournisseur','livraison','réception','température','allergènes','carte','menu','suggestion','plat du jour','briefing','cuisson','taillage','fond','sauce','garniture','portion','grammage','rendement','coefficient','prix de vente','chiffre d\'affaires','fréquentation','réclamation','client','satisfaction','planning','protocole','nettoyage','désinfection','étiquetage','commande','plonge','économat','chambre froide','PNNS','garde-manger','pâtisserie','entremets','sous vide','basse température','commis de salle','sommelier','argumentaire','vente additionnelle','prise de commande','bon de commande','encaissement','addition','note','accord mets et vins','carafage','décantation','guéridon','flambage','découpage','service à l\'assiette','mise en place de la salle','nappage','cave du jour','remontée de cave','bar','cocktail','réservation','placement','fidélisation','enquête de satisfaction','office','vestiaire','apéritif','digestif','plateau de fromages'];
+const DOCS=['Carte de visite','Papier à en-tête','Plaquette de l\'établissement','Organigramme','Fiche de poste','Fiche technique','Carte, menus, carte des boissons','Documents commerciaux','Éléments de traçabilité','Relevés de température','Questionnaire de satisfaction','Documents de gestion des stocks','Photos (locaux, matériel, plats, produits)','Étiquettes de denrées','Plan de l\'établissement','Jours et horaires d\'ouverture'];
+const QS={
+ expl:['Décris-moi exactement ce que tu as fait, étape par étape.','Qui t\'a confié cette tâche, et quelles consignes t\'a-t-on données ?','Avec quel matériel et quelles denrées as-tu travaillé ?','Combien de couverts ou de portions as-tu préparés ? En combien de temps ?','À quel moment du service cela se passait-il ?','Avec qui travaillais-tu ? Comment vous êtes-vous organisés ?','Montre-moi l\'annexe qui illustre cette situation et explique-la.','Quel a été le résultat ? Comment le sais-tu ?'],
+ pro:['Pourquoi as-tu choisi cette compétence pour cette situation ?','Qu\'est-ce qui prouve que tu maîtrises cette compétence ?','Quelles règles d\'hygiène ou de sécurité as-tu appliquées ?','Comment as-tu communiqué avec l\'autre service (salle ou cuisine) ?','Comment gère-t-on une réclamation client dans cet établissement ?','Comment sont passées les commandes et contrôlées les livraisons ?','Comment calcule-t-on le coût matière d\'un plat ?','Comment l\'établissement suit-il ses ventes ou sa fréquentation ?'],
+ refl:['Quelle difficulté as-tu rencontrée, et comment l\'as-tu résolue ?','Si c\'était à refaire, que ferais-tu différemment ?','Qu\'aurais-tu fait si un produit avait manqué ?','Qu\'as-tu appris dans cette situation que tu ne savais pas avant ?','Comment ton tuteur a-t-il jugé ton travail ?','Compare cette entreprise avec une autre où tu as fait un stage.','Quelle situation de ton dossier te rend le plus fier, et pourquoi ?'],
+ veille:['Comment te tiens-tu informé des tendances de ton métier ?','Quel chef, établissement ou concours t\'inspire, et pourquoi ?','As-tu vu un nouveau matériel ou une nouvelle technique en entreprise ?','Que fait l\'établissement contre le gaspillage alimentaire ?','Quelle formation aimerais-tu suivre après ton bac ?','Comment les attentes des clients évoluent-elles (allergènes, végétarien, produits locaux) ?']
+};
+/* Exemples imaginaires, pour montrer le niveau de détail attendu */
+const EX_CUI={
+ choix:'J\'ai choisi cette situation car c\'est la première fois qu\'on m\'a confié seul une tâche de gestion. Elle montre que je sais compter un stock, repérer une anomalie et la signaler.',
+ ctx:'Le Bistrot des Halles est une brasserie traditionnelle de 80 couverts en centre-ville, ouverte 7 jours sur 7. Elle propose une carte de saison, un plat du jour et un menu à 24 €. La clientèle est surtout d\'affaires le midi et touristique le soir. Ticket moyen : 28 € le midi, 42 € le soir.',
+ cond:'Mon tuteur était le second de cuisine. La brigade compte 6 personnes : le chef, le second, deux chefs de partie, un commis et un plongeur. Je travaillais de 9 h à 14 h 30 et de 18 h à 22 h 30. J\'ai d\'abord été au garde-manger, puis au poste chaud les deux dernières semaines.',
+ desc:'Le mardi matin, avant la commande de la semaine, le second m\'a demandé de réaliser l\'inventaire de la chambre froide positive. J\'ai pris la fiche d\'inventaire et j\'ai compté chaque produit étagère par étagère : 12 kg de beurre, 18 L de crème, 40 œufs, 6 kg de filet de poulet… J\'ai vérifié les DLC et j\'ai rangé les produits selon la règle FIFO. J\'ai trouvé deux barquettes de saumon dont la DLC était dépassée : je les ai signalées au second, qui les a jetées et notées sur le registre des pertes. La température de la chambre froide était de 3 °C, je l\'ai notée sur le relevé. Ensuite, avec le second, j\'ai comparé le stock avec les besoins du week-end pour préparer le bon de commande.',
+ auto:'Cette situation m\'a appris à être rigoureux : au début, j\'oubliais de noter les produits du fond de la chambre froide. Maintenant, je commence toujours par le haut à gauche et je coche chaque ligne. J\'ai compris pourquoi l\'inventaire est important pour éviter les pertes et les ruptures. La prochaine fois, je proposerai d\'étiqueter les étagères pour aller plus vite.'
+};
+
+const EX_CSR={
+ choix:'J\'ai choisi cette situation car c\'est la première fois qu\'on m\'a confié seul la cave du jour. Elle montre que je sais compter un stock de boissons, repérer un écart et le signaler.',
+ ctx:'Le Bistrot des Halles est une brasserie traditionnelle de 80 couverts en centre-ville, ouverte 7 jours sur 7. Elle propose une carte de saison, un plat du jour, un menu à 24 € et une carte de 40 vins. La clientèle est surtout d\'affaires le midi et touristique le soir. Ticket moyen : 28 € le midi, 42 € le soir.',
+ cond:'Mon tuteur était le maître d\'hôtel. L\'équipe de salle compte 5 personnes : le maître d\'hôtel, deux chefs de rang, un commis et un barman. Je travaillais de 10 h à 15 h et de 18 h 30 à 23 h. J\'ai d\'abord été commis de rang, puis chef de rang sur 4 tables les deux dernières semaines.',
+ desc:'Le lundi matin, avant le service, le maître d\'hôtel m\'a demandé de réaliser l\'inventaire de la cave du jour et du bar. J\'ai pris la fiche d\'inventaire et j\'ai compté chaque référence : 14 bouteilles de côtes-du-rhône, 9 de chablis, 22 eaux minérales, 3 fûts de bière… J\'ai comparé avec les sorties notées sur les bons de la semaine. J\'ai trouvé un écart de 2 bouteilles de chablis : je l\'ai signalé au maître d\'hôtel, qui a retrouvé une vente non enregistrée en caisse. Ensuite, j\'ai fait la remontée de cave pour revenir au stock de base de la cave du jour, en plaçant les bouteilles les plus anciennes devant (règle FIFO). La température de l\'armoire à vins blancs était de 9 °C, je l\'ai notée.',
+ auto:'Cette situation m\'a appris à être rigoureux : au début, j\'oubliais les bouteilles entamées du bar. Maintenant, je commence toujours par le même rayon et je coche chaque ligne. J\'ai compris que l\'inventaire évite les pertes et les ruptures pendant le service. La prochaine fois, je proposerai de noter chaque vente au verre sur une fiche à côté du bar.'
+};
+const EXS={Cuisine:EX_CUI,CSR:EX_CSR};
+let BAC,POLES,SA,EX;
+function useBac(b){BAC=b==='CSR'?'CSR':'Cuisine';POLES=REF[BAC];SA=SAS[BAC];EX=EXS[BAC];document.body.dataset.bac=BAC}
+
+/* ---------- État élève ---------- */
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blankFiche=p=>({pole:p,comp:'',op:'',libre:'',titre:'',choix:'',ent:'',periode:'',ctx:'',cond:'',desc:'',auto:'',annexes:'',q:{},imgs:[]});
+function fresh(){return{uid:uid(),p:{classe:'Première',mode:'ccf'},c:{},ent:[{}],j:[],docs:{},f:ORDER.map(blankFiche),qa:[],cur:0,ecur:0}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.f)S=window.claude?.hot?.data?.f?window.claude.hot.data:fresh();
+S.uid??=uid();S.f.forEach(f=>f.imgs??=[]);useBac(S.p.bac);
+window.claude?.hot?.snapshot?.(()=>S);
+let tSave;
+function save(){clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Espace plein : retire quelques photos')}},250);meter();if(typeof schedPush==='function')schedPush()}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=k=>k.split('.').reduce((o,p)=>o?.[p],S);
+const set=(k,v)=>{const a=k.split('.');let o=S;a.slice(0,-1).forEach(p=>o=o[p]??=({}));o[a.at(-1)]=v;save()};
+const words=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2800)}
+async function copy(txt,html){try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}else await navigator.clipboard.writeText(txt);return true}catch(e){toast('Copie impossible ici : sélectionne le texte à la main');return false}}
+
+/* ---------- Photos : IndexedDB, images réduites ---------- */
+let IMG={};
+const DB=new Promise(res=>{try{const r=indexedDB.open('dossierE22',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function idb(mode,fn){const db=await DB;if(!db)return null;return new Promise(res=>{try{const tx=db.transaction('img',mode);fn(tx.objectStore('img'));tx.oncomplete=()=>res(true);tx.onerror=()=>res(null)}catch(e){res(null)}})}
+async function loadImgs(){const db=await DB;if(!db)return;await new Promise(res=>{try{const c=db.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const x=c.result;if(x){IMG[x.key]=x.value;x.continue()}else res()};c.onerror=()=>res()}catch(e){res()}})}
+const putImg=(id,v)=>{IMG[id]=v;return idb('readwrite',s=>s.put(v,id))};
+const delImg=id=>{delete IMG[id];return idb('readwrite',s=>s.delete(id))};
+async function shrink(file){
+ if(!file.type.startsWith('image/'))throw new Error('type');
+ const url=URL.createObjectURL(file);
+ try{const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=url});
+  const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+ finally{URL.revokeObjectURL(url)}
+}
+async function addFiles(files,onEach){let ok=0;const ko=[];for(const f of files){try{const id='i'+uid();await putImg(id,await shrink(f));onEach(id,f.name.replace(/\.[^.]+$/,'').replace(/^(IMG|DSC|PXL)[_-]?\d+.*$/i,''));ok++}catch(e){ko.push(f.name)}}
+ if(ko.length)toast('Format non lu ('+ko.join(', ')+') : envoie une photo JPG ou PNG, ou fais une capture d\'écran du document');else if(ok)toast(ok>1?ok+' images ajoutées':'Image ajoutée')}
+
+/* ---------- Liaisons formulaire ---------- */
+function bind(root=document){root.querySelectorAll('[data-k]').forEach(el=>{const v=get(el.dataset.k);el.value=v??(el.tagName==='SELECT'?el.value:'');el.oninput=()=>{set(el.dataset.k,el.value);wc();if(el.dataset.k.startsWith('p.'))head()}})}
+function wc(){$$('[data-wc]').forEach(d=>d.textContent=words(get(d.dataset.wc))+' mots')}
+function head(){
+ if(ROLE==='prof'){$('#who').textContent='Bac Pro Cuisine et CSR — épreuve E22 · vue professeur';return}
+ useBac(S.p.bac);
+ const n=[S.p.prenom,S.p.nom].filter(Boolean).join(' ');$('#who').textContent=(n?n+' · ':'')+'Bac Pro '+BAC+(S.p.classe?' · '+S.p.classe:'')+' — épreuve E22';
+ $$('#steps div').forEach(d=>d.classList.toggle('now',d.dataset.y===S.p.classe));
+ [['#b-cui','Cuisine'],['#b-csr','CSR']].forEach(([i,b])=>{const e=$(i);e.classList.toggle('on',BAC===b);e.setAttribute('aria-pressed',BAC===b)});
+}
+$('#crit-list').innerHTML=CRIT.map(c=>`<li class="y">${esc(c)}</li>`).join('');
+
+/* ---------- Vérification d'une fiche ---------- */
+function audit(f){
+ const low=[f.ctx,f.cond,f.desc,f.auto].join(' ').toLowerCase();
+ const voc=VOCAB.filter(v=>low.includes(v.toLowerCase()));
+ const r=[
+  ['Compétence choisie dans le tableau',!!(f.op||f.libre)],
+  ['Titre de la situation',f.titre.trim().length>5],
+  ['Pourquoi ce choix est expliqué',words(f.choix)>=15],
+  ['Entreprise présentée (contexte)',words(f.ctx)>=40],
+  ['Conditions de réalisation décrites',words(f.cond)>=40],
+  ['Description détaillée (150 mots et plus)',words(f.desc)>=150],
+  ['Écrit au « je » : ce que TU as fait',/(^|\s)(j'|je |j’)/i.test(f.desc)],
+  ['Des chiffres précis (couverts, quantités, °C, €, horaires)',((f.desc+' '+f.cond).match(/\d+/g)||[]).length>=3],
+  ['Au moins 5 mots du vocabulaire professionnel',voc.length>=5],
+  ['Une difficulté ou un aléa est expliqué',/difficult|probl|aléa|imprévu|erreur|manqu|retard|réclamation|oubli/i.test(f.desc+' '+f.auto)],
+  ['Auto-évaluation : ce que tu as appris',words(f.auto)>=50],
+  ['Au moins une photo ou un document',(f.imgs||[]).length>0||f.annexes.trim().length>2]
+ ];
+ return{r,voc,score:r.filter(x=>x[1]).length,max:r.length};
+}
+const state=f=>{const a=audit(f);return a.score>=a.max-1?'done':a.score>=3?'mid':''};
+function meter(){const st=S.f.map(state);$('#meter').innerHTML=S.f.map((f,i)=>`<span class="${st[i]}" title="Fiche ${i+1} · pôle ${f.pole}">P${f.pole}</span>`).join('')+`<small>${st.filter(x=>x==='done').length}/5 fiches prêtes</small>`}
+
+/* ---------- Entreprises ---------- */
+const EF=[['nom','Nom de l\'établissement'],['pfmp','PFMP n° et dates','ex. PFMP 2 du 12/05 au 06/06'],['type','Type d\'établissement','brasserie, gastronomique, collective (EHPAD, cantine…), hôtel…'],['adresse','Adresse'],['statut','Statut juridique','SARL, SAS, entreprise individuelle…'],['siren','Numéro SIREN (9 chiffres)'],['ape','Code APE'],['creation','Date de création'],['label','Labels, guides, distinctions','Maître restaurateur, guides gastronomiques…'],['couverts','Capacité (nombre de couverts)'],['clientele','Type de clientèle','familiale, d\'affaires, touristique, de passage…'],['ticket','Ticket moyen','déjeuner / dîner en €'],['horaires','Jours et horaires d\'ouverture'],['tuteur','Mon tuteur (fonction)'],['effectif','Effectif total'],['brigade','Organisation de la brigade','encadrement et exécution, en cuisine et en salle'],['espaces','Espaces','cuisine, salle, terrasse, bar, salon, réception…'],['mesHoraires','Mes horaires pendant le stage'],['postes','Postes que j\'ai occupés et tâches réalisées']];
+function renderEnt(){
+ $('#ent-tabs').innerHTML=S.ent.map((e,i)=>`<button class="${i===S.ecur?'on':''}" data-i="${i}">${esc(e.nom||'Entreprise '+(i+1))}</button>`).join('')+`<button class="ghost" id="ent-add">+ Ajouter une entreprise</button>`;
+ const i=Math.min(S.ecur,S.ent.length-1);S.ecur=i;
+ $('#ent-form').innerHTML=`<div class="g2">${EF.map(([k,l,h])=>{const id='e-'+k;const big=['brigade','postes','espaces'].includes(k);return`<div ${big?'style="grid-column:1/-1"':''}><label for="${id}">${l}</label>${big?`<textarea id="${id}" data-k="ent.${i}.${k}" rows="3" placeholder="${esc(h||'')}"></textarea>`:`<input id="${id}" data-k="ent.${i}.${k}" placeholder="${esc(h||'')}">`}</div>`}).join('')}</div>
+ <div class="card" style="margin-top:22px"><h3>Autorisation de l'entreprise</h3>
+  <p class="hint" style="margin-top:0">Avant de mettre dans ton dossier des photos ou des documents de cette entreprise, fais signer ce formulaire par ton tuteur ou le responsable. Il contient aussi une partie « droit à l'image » pour toute personne reconnaissable sur une photo.</p>
+  <div class="g2"><div><label for="e-aut">Où en es-tu ?</label><select id="e-aut" data-k="ent.${i}.aut"><option value="">Pas encore demandée</option><option value="demandee">Demandée, en attente</option><option value="ok">Accordée : formulaire signé</option><option value="non">Refusée</option></select></div>
+  <div><label for="e-autpar">Signée par (nom et fonction)</label><input id="e-autpar" data-k="ent.${i}.autPar"></div></div>
+  <div class="row" style="margin-top:14px"><button id="e-form">Télécharger le formulaire à faire signer (PDF)</button></div>
+ </div>
+ <div class="row" style="margin-top:16px"><button class="ghost sm" id="ent-del">Supprimer cette entreprise</button></div>`;
+ bind($('#ent-form'));
+ $('#e-form').onclick=e=>autorPdf(S.ent[i],e.target);
+ $$('#ent-tabs [data-i]').forEach(b=>b.onclick=()=>{S.ecur=+b.dataset.i;save();renderEnt()});
+ $('#ent-add').onclick=()=>{S.ent.push({});S.ecur=S.ent.length-1;save();renderEnt()};
+ $('#ent-del').onclick=()=>{if(S.ent.length<2)S.ent=[{}];else S.ent.splice(i,1);S.ecur=0;save();renderEnt();toast('Entreprise supprimée')};
+ $('#e-nom').addEventListener('input',e=>{const b=$(`#ent-tabs [data-i="${i}"]`);if(b)b.textContent=e.target.value||'Entreprise '+(i+1)});
+}
+const entNames=(st=S)=>st.ent.map((e,i)=>e.nom||'Entreprise '+(i+1));
+
+/* ---------- Journal ---------- */
+function renderJ(){
+ $('#j-ent').innerHTML=entNames().map(n=>`<option>${esc(n)}</option>`).join('');
+ $('#j-pole').innerHTML='<option value="">Je ne sais pas</option>'+[1,2,3,4,5].map(p=>`<option value="${p}">Pôle ${p} · ${esc(POLES[p].nom)}</option>`).join('');
+ const tb=$('#j-tab tbody');
+ tb.innerHTML=S.j.length?S.j.map((x,i)=>`<tr><td>${esc(x.date)}<br><span class="muted">${esc(x.serv)}</span></td><td>${esc(x.ent)}</td><td>${x.pole?'Pôle '+esc(x.pole):'—'}</td><td>${esc(x.txt)}</td><td><button class="ghost sm" data-del="${i}">Retirer</button></td></tr>`).join(''):`<tr><td colspan="5" class="muted">Ton journal est vide. Ajoute ta première tâche ci-dessus.</td></tr>`;
+ tb.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.j.splice(+b.dataset.del,1);save();renderJ()});
+ $('#docs').innerHTML=DOCS.map((d,i)=>`<label for="d-${i}" style="margin:0;font-weight:500;display:flex;gap:10px;align-items:center;background:var(--panel);padding:10px 14px;border-radius:10px;min-height:46px"><input type="checkbox" id="d-${i}" ${S.docs[d]?'checked':''} data-doc="${esc(d)}" style="width:20px;min-height:20px;accent-color:var(--wine)">${esc(d)}</label>`).join('');
+ $$('#docs [data-doc]').forEach(c=>c.onchange=()=>{S.docs[c.dataset.doc]=c.checked;save()});
+}
+{const d=new Date();$('#j-date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+$('#j-add').onclick=()=>{const t=$('#j-txt').value.trim();if(!t){toast('Décris d\'abord ta tâche');return}
+ const [y,m,dd]=$('#j-date').value.split('-');S.j.unshift({date:dd?`${dd}/${m}/${y}`:'',ent:$('#j-ent').value,pole:$('#j-pole').value,serv:$('#j-serv').value,txt:t});$('#j-txt').value='';save();renderJ();toast('Ajouté au journal')};
+
+/* ---------- Tableau du référentiel ---------- */
+function refRows(p,sel,b=BAC){return REF[b][p].c.flatMap(([c,os])=>os.map((o,j)=>`<tr class="${sel===o?'sel':''}"><td>${j?'':esc(c)}</td><td>${esc(o)}</td>${sel!==undefined?`<td><button class="sm ${sel===o?'':'ghost'}" data-op="${esc(o)}" data-c="${esc(c)}">${sel===o?'Choisie':'Choisir'}</button></td>`:''}</tr>`)).join('')}
+function fullRef(b=BAC){return`<table class="ref"><thead><tr><th>Compétence</th><th>Compétence opérationnelle</th></tr></thead><tbody>${ORDER.map(p=>`<tr class="pole-h"><td colspan="2">Pôle ${p} · ${esc(REF[b][p].nom)} — ${REF[b][p].an}</td></tr>`+refRows(p,undefined,b)).join('')}</tbody></table>`}
+$('#g-ref').innerHTML='<h4 style="margin:8px 0">Bac Pro Cuisine</h4>'+fullRef('Cuisine')+'<h4 style="margin:22px 0 8px">Bac Pro CSR · Commercialisation et services en restauration</h4>'+fullRef('CSR');
+
+/* ---------- Fiches ---------- */
+const QQ=[['Qui ?','Quel était ton rôle ? Qui t\'a confié la tâche ? Avec qui as-tu travaillé ?'],['Quoi ?','Quelle activité ? Pour quel résultat ? Quelles denrées, quel matériel, quels documents ?'],['Où ?','Dans quel lieu, quel poste, quel service ?'],['Quand ?','À quelle date, quel moment, pendant combien de temps, à quelle fréquence ?'],['Comment ?','Quelles étapes, quelles méthodes, quelles consignes, quelles règles d\'hygiène ?'],['Combien ?','Combien de couverts, de portions, de kilos, quelle température, quel coût ?'],['Pourquoi ?','Pourquoi faire ainsi ? Quel intérêt pour le client, l\'entreprise, la qualité ?']];
+const exa=k=>`<details><summary>Voir un exemple</summary><p class="ex">${esc(EX[k])}</p><p class="hint" style="margin:0 0 10px">Exemple imaginaire : écris avec TES propres faits.</p></details>`;
+const AVIS={'':'','reprendre':'À reprendre','route':'En bonne voie','ok':'Validée'};
+function renderF(){
+ const st=S.f.map(state);
+ $('#f-tabs').innerHTML=S.f.map((f,i)=>`<button class="${i===S.cur?'on':''}" data-i="${i}">Fiche ${i+1} · Pôle ${f.pole}<i class="${st[i]}"></i></button>`).join('');
+ $$('#f-tabs [data-i]').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.i;save();renderF()});
+ const i=S.cur,f=S.f[i],P=POLES[f.pole],k=`f.${i}.`;
+ const rv=S.retour?.fiches?.[i];
+ $('#f-form').innerHTML=`
+ ${rv&&(rv.com||rv.avis)?`<div class="retour"><b>Retour de ton professeur${rv.avis?' · '+esc(AVIS[rv.avis]):''}</b><p style="margin:4px 0 0;white-space:pre-wrap">${esc(rv.com)}</p></div>`:''}
+ <h3>Pôle ${f.pole} · ${esc(P.nom)}</h3>
+ <p class="muted" style="margin-top:0">À préparer en ${P.an}.</p>
+ ${SA[f.pole]?`<div class="tip">${esc(SA[f.pole])}</div>`:''}
+ <label>Ma compétence <small>— choisis dans le tableau du référentiel la ligne qui correspond à ta situation</small></label>
+ <div class="scroll"><table class="ref" id="f-ref"><thead><tr><th>Compétence</th><th>Compétence opérationnelle</th><th></th></tr></thead><tbody>${refRows(f.pole,f.op)}</tbody></table></div>
+ <details><summary>Voir le référentiel complet (5 pôles)</summary><div class="scroll" style="padding-bottom:10px">${fullRef()}</div></details>
+ <div class="g2">
+  <div><label for="f-ent">Entreprise</label><select id="f-ent" data-k="${k}ent"><option value="">—</option>${entNames().map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>
+  <div><label for="f-per">Date ou période</label><input id="f-per" data-k="${k}periode" placeholder="ex. PFMP 2, mai 2027"></div>
+ </div>
+ <label for="f-titre">Intitulé de la situation professionnelle</label>
+ <input id="f-titre" data-k="${k}titre" placeholder="ex. Inventaire de la chambre froide positive">
+ <label for="f-choix">Pourquoi j'ai choisi cette situation</label>
+ <textarea id="f-choix" data-k="${k}choix" rows="3" placeholder="En quoi est-elle intéressante ? Qu'est-ce qu'elle montre de tes compétences ?"></textarea>
+ ${exa('choix')}
+
+ <div class="part"><h3><span>1</span>Le contexte de réalisation</h3>
+ <p class="hint">Présente l'entreprise : nom, type d'établissement, caractéristiques (labels, nombre de couverts, espaces, clientèle).</p>
+ <div class="row"><button class="ghost sm" id="f-fill-ctx">Pré-remplir depuis la carte d'identité</button></div>
+ <textarea id="f-ctx" data-k="${k}ctx" rows="5"></textarea><div class="wc" data-wc="${k}ctx"></div>${exa('ctx')}</div>
+
+ <div class="part"><h3><span>2</span>Les conditions de réalisation</h3>
+ <p class="hint">Ton tuteur et sa fonction, l'organisation de la brigade, tes horaires, une journée type, les postes que tu as occupés.</p>
+ <div class="row"><button class="ghost sm" id="f-fill-cond">Pré-remplir depuis la carte d'identité</button></div>
+ <textarea id="f-cond" data-k="${k}cond" rows="5"></textarea><div class="wc" data-wc="${k}cond"></div>${exa('cond')}</div>
+
+ <div class="part"><h3><span>3</span>La description de la situation</h3>
+ <p class="hint">Détaille ce que TU as fait : denrées, matériel, étapes, fréquence, documents utilisés. Utilise le vocabulaire professionnel.</p>
+ <details><summary>Je ne sais pas quoi écrire : réponds à ces questions</summary>
+  <div class="q">${QQ.map(([t,d],j)=>`<div><label for="qq-${j}" style="margin-top:8px"><b>${t}</b> <small>${esc(d)}</small></label><textarea id="qq-${j}" data-k="${k}q.${j}" rows="2" style="min-height:70px"></textarea></div>`).join('')}</div>
+  <div class="row" style="padding-bottom:12px"><button class="sm" id="f-qq">Assembler mes réponses dans la description</button></div>
+ </details>
+ <textarea id="f-desc" data-k="${k}desc" rows="12"></textarea><div class="wc" data-wc="${k}desc"></div>${exa('desc')}</div>
+
+ <div class="part"><h3><span>4</span>L'auto-évaluation</h3>
+ <p class="hint">Ce que la situation t'a apporté, les difficultés rencontrées et comment tu les as surmontées, ce que tu ferais autrement.</p>
+ <textarea id="f-auto" data-k="${k}auto" rows="5"></textarea><div class="wc" data-wc="${k}auto"></div>${exa('auto')}</div>
+
+ <div class="part"><h3>Mes photos et documents</h3>
+ <p class="hint">Photo du plat, fiche technique, bon de commande, relevé de température, carte… Pour un document papier, prends-le en photo bien à plat. Demande toujours l'accord de ton tuteur.</p>
+ ${(()=>{const e=S.ent[entNames().indexOf(f.ent)];return e&&e.aut!=='ok'?`<div class="tip">L'autorisation de « ${esc(e.nom||'cette entreprise')} » n'est pas encore signée. Télécharge le formulaire dans l'onglet <a href="#entreprises">Mes entreprises</a>.</div>`:''})()}
+ <label class="okline" for="f-autor"><input type="checkbox" id="f-autor" ${f.autor?'checked':''}><span>J'ai l'accord de mon tuteur pour ces photos et documents. On ne reconnaît personne (ou la personne a signé son accord) et aucun nom de client n'apparaît.</span></label>
+ <div class="row ${f.autor?'':'locked'}" id="f-upw"><label class="btn" for="f-cam">Prendre une photo</label><input type="file" id="f-cam" accept="image/*" capture="environment" hidden><label class="btn ghost" for="f-up">Joindre des images</label><input type="file" id="f-up" accept="image/*" multiple hidden></div>
+ <div class="gal" id="f-gal"></div>
+ <label for="f-ann">Autres annexes que je n'ai pas en photo <small>— une par ligne</small></label>
+ <textarea id="f-ann" data-k="${k}annexes" rows="2"></textarea></div>
+
+ <div class="row" style="margin-top:20px">${i>0?`<button class="ghost" id="f-prev">← Fiche ${i}</button>`:''}${i<4?`<button id="f-next">Fiche ${i+2} →</button>`:`<a class="btn" href="#export">Voir mon dossier</a>`}</div>`;
+ bind($('#f-form'));wc();
+ $$('#f-ref [data-op]').forEach(b=>b.onclick=()=>{f.op=b.dataset.op;f.comp=b.dataset.c;f.libre='';save();renderF();toast('Compétence choisie')});
+ const ent=()=>S.ent[entNames().indexOf(f.ent)]||S.ent[0]||{};
+ const fill=(id,lines)=>{const ta=$(id);const t=lines.filter(([,v])=>v).map(([l,v])=>l+' : '+v).join('\n');if(!t){toast('Remplis d\'abord la carte d\'identité de l\'entreprise');return}ta.value=(ta.value?ta.value+'\n':'')+t;ta.oninput();check()};
+ $('#f-fill-ctx').onclick=()=>{const e=ent();fill('#f-ctx',[['Établissement',e.nom],['Type',e.type],['Adresse',e.adresse],['Labels',e.label],['Capacité',e.couverts&&e.couverts+' couverts'],['Clientèle',e.clientele],['Ticket moyen',e.ticket],['Espaces',e.espaces],['Ouverture',e.horaires]])};
+ $('#f-fill-cond').onclick=()=>{const e=ent();fill('#f-cond',[['Tuteur',e.tuteur],['Effectif',e.effectif],['Brigade',e.brigade],['Mes horaires',e.mesHoraires],['Postes occupés',e.postes]])};
+ $('#f-qq').onclick=()=>{const t=QQ.map((q,j)=>f.q[j]?.trim()).filter(Boolean).join(' ');if(!t){toast('Réponds d\'abord à quelques questions');return}const ta=$('#f-desc');ta.value=(ta.value?ta.value+'\n\n':'')+t;ta.oninput();check();toast('Ajouté : relis et reformule ton texte')};
+ const gal=()=>{$('#f-gal').innerHTML=f.imgs.map((m,j)=>`<figure>${IMG[m.id]?`<img src="${IMG[m.id]}" alt="">`:'<div class="miss">Image absente sur cet appareil</div>'}
+  <input id="g-cap-${j}" value="${esc(m.cap)}" placeholder="Légende (ex. Fiche technique du risotto)" aria-label="Légende de l'image ${j+1}">
+  <select id="g-w-${j}" aria-label="Emplacement de l'image ${j+1}"><option value="fiche" ${m.where==='fiche'?'selected':''}>Dans la fiche</option><option value="annexe" ${m.where!=='fiche'?'selected':''}>En annexe</option></select>
+  <button class="ghost sm" data-gd="${j}">Retirer</button></figure>`).join('');
+  f.imgs.forEach((m,j)=>{$('#g-cap-'+j).oninput=e=>{m.cap=e.target.value;save()};$('#g-w-'+j).onchange=e=>{m.where=e.target.value;save()}});
+  $$('[data-gd]').forEach(b=>b.onclick=()=>{const m=f.imgs.splice(+b.dataset.gd,1)[0];delImg(m.id);save();gal();check()})};
+ gal();
+ const up=async e=>{await addFiles([...e.target.files],(id,cap)=>f.imgs.push({id,cap,where:f.imgs.filter(m=>m.where==='fiche').length<2?'fiche':'annexe'}));e.target.value='';save();gal();check()};
+ $('#f-up').onchange=up;$('#f-cam').onchange=up;
+ $('#f-autor').onchange=e=>{f.autor=e.target.checked;$('#f-upw').classList.toggle('locked',!f.autor);save()};
+ $('#f-prev')&&($('#f-prev').onclick=()=>{S.cur--;save();renderF();scrollTo(0,0)});
+ $('#f-next')&&($('#f-next').onclick=()=>{S.cur++;save();renderF();scrollTo(0,0)});
+ $('#f-form').addEventListener('input',check);
+ check();
+}
+function check(){
+ const f=S.f[S.cur],a=audit(f);
+ $('#f-check').innerHTML=`<h3>Vérification</h3><div class="row" style="justify-content:space-between"><b>${a.score} / ${a.max}</b><span class="muted">${a.score>=a.max-1?'Fiche prête à montrer':'À compléter'}</span></div>
+ <div class="bar"><i style="width:${a.score/a.max*100}%"></i></div>
+ <ul class="check" style="margin-top:10px">${a.r.map(([t,ok])=>`<li class="${ok?'y':'n'}">${esc(t)}</li>`).join('')}</ul>
+ <p class="hint" style="margin-bottom:0">Vocabulaire repéré : ${a.voc.length?esc(a.voc.join(', ')):'aucun pour l\'instant'}.</p>`;
+ const b=$(`#f-tabs [data-i="${S.cur}"] i`);if(b)b.className=state(f);
+}
+
+/* ---------- Illustration, conclusion, oral ---------- */
+function renderIll(){const id=S.p.ill;$('#p-ill').innerHTML=id&&IMG[id]?`<img src="${IMG[id]}" alt="Illustration de la page de garde" style="max-width:min(100%,320px);border-radius:10px">`:'';$('#p-del').hidden=!id}
+const ill=async e=>{const old=S.p.ill;await addFiles([...e.target.files].slice(0,1),id=>{S.p.ill=id});if(old&&old!==S.p.ill)delImg(old);e.target.value='';save();renderIll()};
+$('#p-up').onchange=ill;$('#p-cam').onchange=ill;
+$('#p-del').onclick=()=>{if(S.p.ill)delImg(S.p.ill);S.p.ill='';save();renderIll()};
+$('#c-plan').onclick=()=>{const ta=$('#c-txt');ta.value=(ta.value?ta.value+'\n\n':'')+'Pendant ma formation, j\'ai développé…\n\nLa situation qui m\'a le plus marqué est…\n\nMa plus grande difficulté a été… Je l\'ai surmontée en…\n\nPour suivre l\'évolution de mon métier, je…\n\nAprès mon bac, je souhaite…';ta.oninput()};
+function renderPlan(){
+ const items=['Je me présente (30 s) : nom, bac pro, projet professionnel','Je présente l\'entreprise et mon poste (1 min)',...S.f.map((f,i)=>`Fiche ${i+1} · ${f.titre||'pôle '+f.pole} — ${f.op||f.libre||'compétence à choisir'}`),'Ma conclusion : ce que j\'ai appris, mon projet (1 min)'];
+ $('#plan').innerHTML=items.map(t=>`<li>${esc(t)}</li>`).join('');
+ $('#o-cles').innerHTML=S.f.map((f,i)=>`<label for="o-c-${i}">Fiche ${i+1} · ${esc(f.titre||'pôle '+f.pole)}</label><textarea id="o-c-${i}" data-k="f.${i}.cles" rows="3" style="min-height:90px" placeholder="ex. Inventaire chaque mardi&#10;FIFO et contrôle des DLC&#10;Anomalie signalée au second"></textarea>`).join('');
+ bind($('#o-cles'));
+}
+let tLen=600,tLeft=600,tId=null;
+const fmt=s=>`${s<0?'+':''}${String(Math.floor(Math.abs(s)/60)).padStart(2,'0')}:${String(Math.abs(s)%60).padStart(2,'0')}`;
+function tDraw(){$('#t-val').textContent=fmt(tLeft);$('#t-val').classList.toggle('late',tLeft<0);$('#t-bar').style.width=Math.min(100,(tLen-tLeft)/tLen*100)+'%'}
+$('#t-go').onclick=()=>{if(tId){clearInterval(tId);tId=null;$('#t-go').textContent='Reprendre'}else{tId=setInterval(()=>{tLeft--;tDraw()},1000);$('#t-go').textContent='Pause'}};
+$('#t-reset').onclick=()=>{clearInterval(tId);tId=null;tLeft=tLen;$('#t-go').textContent='Démarrer';tDraw()};
+$('#t-len').onchange=e=>{tLen=+e.target.value;$('#t-reset').onclick()};
+let curQ='';
+$('#q-new').onclick=()=>{const t=$('#q-type').value;const pool=t==='all'?Object.values(QS).flat():QS[t];let q;do{q=pool[Math.floor(Math.random()*pool.length)]}while(q===curQ&&pool.length>1);curQ=q;$('#q-txt').textContent=q;$('#q-rep').value=(S.qa.find(x=>x.q===q)||{}).r||''};
+$('#q-save').onclick=()=>{const r=$('#q-rep').value.trim();if(!curQ||!r){toast('Tire une question et écris ta réponse');return}S.qa=S.qa.filter(x=>x.q!==curQ);S.qa.unshift({q:curQ,r});save();renderQA();toast('Réponse gardée')};
+function renderQA(){$('#q-saved').innerHTML=S.qa.length?`<h3>Mes réponses préparées (${S.qa.length})</h3>`+S.qa.map((x,i)=>`<details><summary>${esc(x.q)}</summary><p>${esc(x.r)}</p><button class="ghost sm" data-qd="${i}" style="margin-bottom:10px">Retirer</button></details>`).join(''):'';$$('[data-qd]').forEach(b=>b.onclick=()=>{S.qa.splice(+b.dataset.qd,1);save();renderQA()})}
+
+/* ---------- Le dossier en pages A4 (servira à l'élève et au professeur) ---------- */
+function pagesOf(st,im){
+ const p=st.p,nom=[p.prenom,p.nom].filter(Boolean).join(' '),B=bacOf(st);
+ const T=(t,ph)=>t&&String(t).trim()?`<p>${esc(t)}</p>`:`<p class="vide">${esc(ph||'À compléter')}</p>`;
+ const box=(n,t,v,ph,cls='')=>`<div class="box ${cls}"><b>${n?n+' · ':''}${esc(t)}</b>${T(v,ph)}</div>`;
+ const fig=(src,lab)=>`<figure><img src="${src}" alt=""><figcaption>${esc(lab)}</figcaption></figure>`;
+ const pages=[],page=(label,body,num=true)=>pages.push({label,body,num});
+ page('Garde',`<div class="cover"><p>${esc(p.etab||'Établissement')}</p><h1>Dossier professionnel</h1><h2 style="color:#111">Épreuve E22</h2><p>Baccalauréat professionnel ${BACNOM[B]}</p>${p.ill&&im[p.ill]?`<img src="${im[p.ill]}" alt="">`:''}<h2 style="margin-top:2cqw;color:#111">${esc(nom||'Prénom Nom')}</h2><p>Session ${esc(p.session||'….')}</p><p style="margin-top:6cqw;font-size:1.3cqw;color:#999">Dossier réalisé avec l'application E22 conçue par ${AUTEUR}</p></div>`,false);
+ page('Présentation',`<h2>Présentation et cursus</h2>${box('','Qui je suis',[nom,'Bac Pro '+B,p.classe,p.etab].filter(Boolean).join(' · '),'','tx')}${box('','Mon parcours',p.cursus,'Ta scolarité, ton choix du métier, tes PFMP, extras, concours…')}${box('','Mes entreprises de PFMP',st.ent.filter(e=>e.nom).map(e=>'• '+[e.nom,e.type,e.pfmp].filter(Boolean).join(' — ')).join('\n'),'Remplis l\'onglet Mes entreprises','tx')}${box('','Mon projet professionnel',p.projet,'Ce que tu veux faire après le bac')}`);
+ const annImg=[];let an=0;
+ st.f.forEach((f,i)=>{
+  const mine=(f.imgs||[]).filter(m=>im[m.id]);
+  const inF=mine.filter(m=>m.where==='fiche');
+  const refs=mine.filter(m=>m.where!=='fiche').map(m=>{an++;annImg.push({src:im[m.id],lab:`Annexe ${an} · Fiche ${i+1} : ${m.cap||'document'}`});return`Annexe ${an} : ${m.cap||'document'}`});
+  const head=`<table><tr><th style="width:42%">Baccalauréat professionnel ${BACNOM[B]}</th><th>Épreuve E22 · Fiche bilan de compétences n° ${i+1}</th></tr><tr><td>Candidat : ${esc(nom)}<br>Classe : ${esc(p.classe||'')}</td><td>Date, période : ${esc(f.periode)}<br>Entreprise : ${esc(f.ent)}</td></tr></table>`;
+  const poles=`<table><tr><th style="width:18%">Pôle</th><th>Compétence</th><th>Compétence opérationnelle</th></tr><tr><td>${[1,2,3,4,5].map(n=>(n===f.pole?'☒':'☐')+' pôle '+n).join('<br>')}</td><td>${esc(f.comp)}</td><td>${esc(f.op||f.libre)}</td></tr></table>
+  <table><tr><th style="width:50%">Intitulé de la situation professionnelle</th><th>Choix de la situation professionnelle</th></tr><tr><td>${f.titre?esc(f.titre):'<span class="vide">À compléter</span>'}</td><td>${f.choix?esc(f.choix):'<span class="vide">À compléter</span>'}</td></tr></table>`;
+  page(`Fiche ${i+1} (1/2)`,head+poles+box('①','Le contexte de réalisation de la situation professionnelle',f.ctx)+box('②','Les conditions de réalisation de la situation professionnelle',f.cond));
+  page(`Fiche ${i+1} (2/2)`,box('③','La description de la situation professionnelle',f.desc)+(inF.length?`<div class="ph">${inF.map(m=>fig(im[m.id],m.cap||'')).join('')}</div>`:'')+(refs.length?`<p style="margin-top:1cqw;font-size:1.4cqw;color:#555">Voir ${esc(refs.join(' ; '))}</p>`:'')+box('④','L\'auto-évaluation',f.auto)+
+   `<div class="crit"><div><b>Critères d'évaluation (E22)</b><br>${CRIT.map(c=>esc(c.replace(/^L[ae'] ?/,''))).join(' · ')}</div><div><b>Date, nom, prénom et signature du professeur</b> sous l'autorité duquel l'activité a été conduite<br><br><br></div></div>`);
+ });
+ page('Conclusion',`<h2>Conclusion</h2>${box('','Ma conclusion',st.c?.txt,'Le bilan de ta formation')}`);
+ const ann=[...annImg.map(a=>a.lab),...st.f.flatMap((f,i)=>f.annexes.split('\n').map(a=>a.trim()).filter(Boolean).map(a=>`Fiche ${i+1} : ${a} (document papier)`))];
+ page('Annexes',`<h2>Sommaire des annexes</h2><p style="color:#555;margin-bottom:1.4cqw">Hors pagination : documents techniques, plans, procédures, photos, supports de vente.</p>${ann.length?'<ol style="list-style:none;padding:0">'+ann.map(a=>`<li style="padding:.5cqw 0;border-bottom:1px solid #ddd">${esc(a)}</li>`).join('')+'</ol>':'<p class="vide">Ajoute des photos ou documents dans tes fiches.</p>'}`,false);
+ for(let j=0;j<annImg.length;j+=2)page('Annexes',`<div class="anx">${annImg.slice(j,j+2).map(a=>fig(a.src,a.lab)).join('')}</div>`,false);
+ return{pages,nom};
+}
+function docHTML(st,im,pre){const{pages,nom}=pagesOf(st,im),bc=bacOf(st)==='CSR'?' csr':'';let n=0;
+ return{pages,html:pages.map((pg,k)=>{if(pg.num)n++;return`<div class="a4${bc}" id="${pre}-${k}" data-l="${esc(pg.label)}"><div class="in">${pg.body}</div><div class="ft"><span>${esc(nom)} · Dossier E22</span><span class="warn">Texte trop long pour la page</span><span>${pg.num?`Page ${n} / 12`:esc(pg.label)}</span></div></div>`}).join('')}}
+function mountDoc(st,im,pre,root,nav,info){
+ const{pages,html}=docHTML(st,im,pre);
+ $(root).innerHTML=html;
+ setTimeout(()=>{
+  const over=[];$$(root+' .a4').forEach(a=>{const i=a.querySelector('.in');const o=i.scrollHeight>i.clientHeight+2;a.classList.toggle('over',o);if(o)over.push(a.dataset.l)});
+  let m=0;$(nav).innerHTML=pages.map((pg,k)=>{if(pg.num)m++;return`<a href="#" data-pg="${pre}-${k}" class="${$('#'+pre+'-'+k).classList.contains('over')?'over':''}" title="${esc(pg.label)}">${pg.num?m:(k?'Ann.':'Garde')}</a>`}).join('');
+  $$(nav+' [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#'+a.dataset.pg).scrollIntoView({behavior:'smooth'})});
+  $(info).textContent=over.length?`Pages trop remplies (en rouge) : ${over.join(', ')}. Il faut raccourcir ces textes : le dossier ne doit pas dépasser 12 pages.`:'Le dossier tient dans les 12 pages : présentation, 5 fiches de 2 pages, conclusion. Les annexes sont en plus.';
+ },60);
+}
+function buildDoc(){mountDoc(S,IMG,'pg','#doc','#x-nav','#x-pages');renderRetour()}
+
+/* ---------- PDF : dossier, diaporama, autorisation ---------- */
+const loadJs=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.append(s)});
+let LIBS=null;
+const needLibs=()=>LIBS??=Promise.all([loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(e=>{LIBS=null;throw e});
+let ALONE=false;try{ALONE=window.top===window}catch(e){}
+let DLP=null;const getDL=()=>DLP??=(window.claude?.use?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null));
+async function saveFile(name,blob){
+ if(ALONE){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('PDF enregistré dans tes téléchargements');return true}
+ const d=await Promise.race([getDL(),new Promise(r=>setTimeout(()=>r(null),8000))]);
+ if(!d){toast('Le téléchargement n\'est pas possible avec ce lien. Utilise « Copier pour Word », puis enregistre en PDF depuis Word ou Google Docs.');return false}
+ try{await d.save({filename:name,data:blob});toast('PDF enregistré');return true}
+ catch(e){toast(e?.code==='declined'?'Téléchargement annulé':e?.code==='host_unavailable'?'Ouvre l\'application dans un navigateur pour enregistrer le PDF':'Téléchargement impossible ici');return false}
+}
+async function makePdf(html,fmt,btn,name){
+ const lab=btn?.textContent;if(btn){btn.classList.add('busy');btn.textContent='Création du PDF…'}
+ try{
+  await needLibs();await document.fonts?.ready;
+  const stg=$('#stage');stg.innerHTML=html;
+  const els=[...stg.children];const{jsPDF}=window.jspdf;
+  const land=fmt==='slides';const pdf=land?new jsPDF({orientation:'landscape',unit:'px',format:[1280,720],hotfixes:['px_scaling']}):new jsPDF({unit:'mm',format:'a4'});
+  for(let i=0;i<els.length;i++){
+   if(btn)btn.textContent=`Page ${i+1} / ${els.length}…`;
+   const c=await html2canvas(els[i],{scale:land?1.25:2,backgroundColor:'#ffffff',logging:false,useCORS:true});
+   if(i)pdf.addPage(land?[1280,720]:'a4',land?'landscape':'portrait');
+   pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,land?1280:210,land?720:297);
+  }
+  stg.innerHTML='';
+  await saveFile(name,pdf.output('blob'));
+ }catch(e){toast('Création du PDF impossible : vérifie ta connexion internet et réessaie')}
+ finally{if(btn){btn.classList.remove('busy');btn.textContent=lab}}
+}
+const fileName=(st,what)=>`${what} - ${[st.p.nom,st.p.prenom].filter(Boolean).join(' ')||'eleve'}.pdf`.replace(/[\\/:*?"<>|]/g,'');
+const dossierPdf=(st,im,btn)=>makePdf(docHTML(st,im,'cap').html,'a4',btn,fileName(st,'Dossier E22'));
+const clip=(t,n)=>{t=String(t||'').trim().replace(/\s+/g,' ');return t.length>n?t.slice(0,t.lastIndexOf(' ',n)>n*.6?t.lastIndexOf(' ',n):n)+'…':t};
+function slidesHTML(st,im){
+ const p=st.p,nom=[p.prenom,p.nom].filter(Boolean).join(' ')||'Prénom Nom',B=bacOf(st);
+ const S2=[];const add=(body,cls='')=>S2.push({body,cls});
+ add(`<div class="tx" style="justify-content:center"><div class="k">Épreuve E22 · Bac Pro ${B}${p.session?' · Session '+esc(p.session):''}</div><h1 style="font-size:72px">Mon dossier professionnel</h1><h2 style="margin-top:20px">${esc(nom)}</h2><p style="font-size:26px">${esc([p.classe,p.etab].filter(Boolean).join(' · '))}</p></div>${p.ill&&im[p.ill]?`<div class="im" style="padding-top:60px"><img src="${im[p.ill]}" alt=""></div>`:''}`,'cov');
+ add(`<div class="tx"><div class="k">Présentation</div><h1>Qui je suis</h1><p>${esc(clip(p.cursus,520))||'—'}</p>${p.projet?`<div class="acc">Mon projet : ${esc(clip(p.projet,220))}</div>`:''}</div>`);
+ const ents=st.ent.filter(e=>e.nom).slice(0,3);
+ if(ents.length)add(`<div class="tx"><div class="k">Mes PFMP</div><h1>Mes entreprises</h1>${ents.map(e=>`<div class="acc" style="border-left-color:var(--dc)"><b>${esc(e.nom)}</b>${e.type?' — '+esc(e.type):''}<br><span style="font-weight:400;font-size:20px">${esc([e.couverts&&e.couverts+' couverts',e.clientele,e.pfmp].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`);
+ st.f.forEach((f,i)=>{
+  if(!(f.titre||f.desc||f.op))return;
+  let pts=String(f.cles||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5);
+  if(!pts.length)pts=String(f.desc||'').split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,3).map(x=>clip(x,120));
+  const ph=(f.imgs||[]).filter(m=>im[m.id]).slice(0,2);
+  add(`<div class="tx"><div class="k">Fiche ${i+1} · Pôle ${f.pole} — ${esc(REF[B][f.pole].nom)}</div><h1 style="font-size:${ph.length?46:52}px">${esc(clip(f.titre||'Ma situation professionnelle',90))}</h1>${f.op||f.libre?`<div class="acc">${esc(f.op||f.libre)}</div>`:''}<ul>${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.auto?`<p style="font-size:20px;color:#6c5d61"><b style="color:var(--dc)">Ce que j'ai appris :</b> ${esc(clip(f.auto,ph.length?150:230))}</p>`:''}</div>${ph.length?`<div class="im">${ph.map(m=>`<img src="${im[m.id]}" alt="">`).join('')}</div>`:''}`);
+ });
+ if(st.c?.txt)add(`<div class="tx"><div class="k">Conclusion</div><h1>Mon bilan</h1><p>${esc(clip(st.c.txt,650))}</p></div>`);
+ add(`<div class="tx" style="justify-content:center;align-items:flex-start"><div class="k">Fin de l'exposé</div><h1 style="font-size:80px">Merci de votre attention</h1><p style="font-size:28px">Je suis prêt${''} à répondre à vos questions.</p><p style="font-size:16px;margin-top:40px;color:var(--dm)">Diaporama créé avec l'application E22 conçue par ${AUTEUR}</p></div>`,'cov');
+ return S2.map((s,k)=>`<div class="sl ${s.cls}${B==='CSR'?' csr':''}">${s.body}<div class="ft"><span>${esc(nom)} · Bac Pro ${B} · E22</span><span>${k+1} / ${S2.length}</span></div></div>`).join('');
+}
+const slidesPdf=(st,im,btn)=>makePdf(slidesHTML(st,im),'slides',btn,fileName(st,'Diaporama oral E22'));
+function autorPdf(e,btn){
+ const p=S.p,nom=[p.prenom,p.nom].filter(Boolean).join(' ');
+ const L=(t,v)=>`<p style="margin:1cqw 0"><b>${t}</b> ${v?esc(v):'<span style="color:#999">……………………………………………………</span>'}</p>`;
+ const box=t=>`<p style="margin:.8cqw 0">☐ ${t}</p>`;
+ const html=`<div class="a4${BAC==='CSR'?' csr':''}"><div class="in" style="font-size:1.55cqw;line-height:1.45">
+ <h2 style="text-align:center;margin-bottom:.5cqw">Autorisation d'utilisation de documents et de photographies</h2>
+ <p style="text-align:center;color:#555;margin-bottom:2cqw">Dossier professionnel, épreuve E22 · Baccalauréat professionnel ${BACNOM[BAC]}</p>
+ <div style="border:1px solid #999;padding:1.4cqw;margin-bottom:1.6cqw">
+ ${L('Entreprise :',e.nom)}${L('Adresse :',e.adresse)}${L('Représentée par (nom, fonction) :',e.autPar)}
+ ${L('Élève :',nom)}${L('Classe et établissement :',[p.classe,p.etab].filter(Boolean).join(' · '))}${L('Période de formation (PFMP) :',e.pfmp)}</div>
+ <p>autorise l'élève désigné ci-dessus à utiliser, dans son dossier professionnel et lors de sa soutenance orale devant le jury, les éléments cochés :</p>
+ ${box('les photographies des locaux, du matériel et des préparations réalisées')}${box('les documents de l\'entreprise : fiches techniques, cartes et menus, procédures, documents de gestion')}${box('le nom et le logo de l\'établissement')}
+ <p style="margin-top:1.4cqw">Ces éléments servent uniquement à la formation et à l'examen. Ils ne seront ni publiés ni diffusés en dehors de l'établissement scolaire et du jury. Aucune information concernant les clients ne figurera dans le dossier. Cette autorisation peut être retirée à tout moment par simple demande auprès de l'établissement scolaire.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:2cqw"><div style="border:1px solid #999;padding:1.2cqw;height:16cqw">Fait à ………………… le …………………<br><b>Signature et cachet de l'entreprise</b></div><div style="border:1px solid #999;padding:1.2cqw;height:16cqw"><b>Signature de l'élève</b><br><span style="font-size:1.3cqw;color:#555">et de son représentant légal s'il est mineur</span></div></div>
+ <h2 style="font-size:2.4cqw;margin-top:3cqw">Droit à l'image (pour toute personne reconnaissable sur une photo)</h2>
+ <p>Je soussigné(e) ……………………………………………, fonction ……………………………, accepte que les photographies sur lesquelles j'apparais, prises pendant la formation de l'élève ci-dessus, soient utilisées dans son dossier professionnel et présentées au jury, sans autre diffusion.</p>
+ <div style="border:1px solid #999;padding:1.2cqw;height:12cqw;margin-top:1.2cqw;width:55%">Fait à ………………… le …………………<br><b>Signature</b></div>
+ </div><div class="ft"><span>Document à conserver par l'établissement scolaire</span><span>Généré par l'application E22 conçue par ${AUTEUR}</span></div></div>`;
+ makePdf(html,'a4',btn,`Autorisation E22 - ${(e.nom||'entreprise').replace(/[\\/:*?"<>|]/g,'')}.pdf`);
+}
+$('#x-pdf').onclick=e=>dossierPdf(S,IMG,e.target);
+$('#x-slides').onclick=e=>slidesPdf(S,IMG,e.target);
+$('#o-slides').onclick=e=>slidesPdf(S,IMG,e.target);
+$('#k-pdf').onclick=e=>{const x=CLASS.find(y=>y.uid===kSel);if(x)dossierPdf(x.st,imFor(x.uid),e.target)};
+$('#k-slides').onclick=e=>{const x=CLASS.find(y=>y.uid===kSel);if(x)slidesPdf(x.st,imFor(x.uid),e.target)};
+
+/* ---------- Échanges élève ↔ professeur ---------- */
+function packStudent(withImg){const img={};if(withImg)[S.p.ill,...S.f.flatMap(f=>f.imgs.map(m=>m.id))].filter(Boolean).forEach(id=>{if(IMG[id])img[id]=IMG[id]});return JSON.stringify({e22:2,state:S,img})}
+$('#s-send').onclick=async()=>{if(await copy(packStudent(true)))toast('Copié ! Colle-le dans un message à ton professeur')};
+$('#s-send-lite').onclick=async()=>{if(await copy(packStudent(false)))toast('Copié sans photos ! Colle-le dans un message à ton professeur')};
+$('#x-print').onclick=()=>{try{window.print()}catch(e){}setTimeout(()=>toast('Si rien ne s\'ouvre, utilise « Copier pour Word » puis enregistre en PDF'),600)};
+$('#x-html').onclick=async()=>{if(await copy($('#doc').innerText,`<html><body style="font-family:Calibri,Arial,sans-serif">${$('#doc').innerHTML}</body></html>`))toast('Copié ! Colle dans Word ou Google Docs')};
+$('#b-copy').onclick=async()=>{if(await copy(packStudent(true)))toast('Sauvegarde copiée : colle-la dans un mail à toi-même')};
+async function restore(txt){try{let d=JSON.parse(txt);const img=d.e22?d.img||{}:{};if(d.e22)d=d.state;if(!d||!d.f||!d.p)throw 0;S=d;S.uid??=uid();S.f.forEach(f=>f.imgs??=[]);for(const[id,v]of Object.entries(img))if(typeof v==='string'&&v.startsWith('data:image/'))await putImg(id,v);save();all();toast('Sauvegarde restaurée')}catch(e){toast('Cette sauvegarde n\'est pas valide')}}
+$('#b-load').onclick=()=>restore($('#b-paste').value);
+$('#b-file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
+let armed=false;$('#b-reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Confirmer : tout effacer';setTimeout(()=>{armed=false;e.target.textContent='Tout effacer'},4000);return}[S.p.ill,...S.f.flatMap(f=>f.imgs.map(m=>m.id))].filter(Boolean).forEach(delImg);S=fresh();save();all();toast('Dossier effacé');armed=false;e.target.textContent='Tout effacer'};
+$('#r-load').onclick=()=>{try{const d=JSON.parse($('#r-paste').value);if(!d.e22retour)throw 0;S.retour=d;save();$('#r-paste').value='';renderRetour();toast('Retour de ton professeur affiché : regarde aussi chaque fiche')}catch(e){toast('Ce n\'est pas un retour de professeur valide')}};
+function renderRetour(){const r=S.retour;$('#x-retour').innerHTML=r?`<div class="retour"><b>Retour de ton professeur du ${esc(r.date)}</b>${r.general?`<p style="margin:4px 0 0;white-space:pre-wrap">${esc(r.general)}</p>`:''}<p class="hint" style="margin:6px 0 0">${r.fiches.map((x,i)=>x.avis?`Fiche ${i+1} : ${esc(AVIS[x.avis])}`:'').filter(Boolean).join(' · ')||'Ouvre chaque fiche pour lire les commentaires.'}</p></div>`:''}
+
+/* ---------- Espace professeur ---------- */
+let CLASS=[];try{CLASS=JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){}
+const saveClass=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CLASS))}catch(e){toast('Espace plein dans ce navigateur')}};
+const imFor=u=>{const pre='k:'+u+':',o={};for(const k in IMG)if(k.startsWith(pre))o[k.slice(pre.length)]=IMG[k];return o};
+let kSel=null;
+async function addStudent(txt,quiet){
+ let d;try{d=JSON.parse(txt)}catch(e){toast('Ce texte n\'est pas un dossier d\'élève');return}
+ const img=d.e22?d.img||{}:{};const st=d.e22?d.state:d;if(!st?.f||!st?.p){toast('Ce texte n\'est pas un dossier d\'élève');return}
+ st.uid??=uid();
+ for(const[id,v]of Object.entries(img))if(typeof v==='string'&&v.startsWith('data:image/'))await putImg('k:'+st.uid+':'+id,v);
+ const nom=[st.p.nom,st.p.prenom].filter(Boolean).join(' ')||'Élève sans nom';
+ const old=CLASS.find(x=>x.uid===st.uid);const d0=new Date();
+ const e={uid:st.uid,nom,classe:st.p.classe||'',date:`${String(d0.getDate()).padStart(2,'0')}/${String(d0.getMonth()+1).padStart(2,'0')}/${d0.getFullYear()}`,st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
+ if(old)Object.assign(old,e);else CLASS.push(e);
+ CLASS.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));saveClass();
+ if(!quiet)toast(old?'Dossier de '+nom+' mis à jour':nom+' ajouté à la classe');
+ renderClass();return e;
+}
+$('#k-add').onclick=async()=>{const t=$('#k-paste').value.trim();if(!t){toast('Colle d\'abord le dossier d\'un élève');return}if(await addStudent(t))$('#k-paste').value=''};
+$('#k-file').onchange=async e=>{for(const f of e.target.files)await addStudent(await f.text(),true);toast(e.target.files.length+' fichier(s) importé(s)');e.target.value=''};
+$('#k-q').oninput=()=>renderClass();
+function renderClass(){
+ const q=$('#k-q').value.toLowerCase();const list=CLASS.filter(x=>x.nom.toLowerCase().includes(q));
+ $('#k-count').textContent=CLASS.length?`${CLASS.length} élève${CLASS.length>1?'s':''}`:'Aucun élève pour l\'instant';
+ $('#k-tab tbody').innerHTML=list.length?list.map(x=>`<tr><td><b>${esc(x.nom)}</b></td><td>${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</td>${x.st.f.map((f,i)=>{const a=audit(f),s=state(f),av=x.rev?.fiches?.[i]?.avis;return`<td><span class="pill ${s}">${a.score}/12</span>${av?`<br><span class="hint">${esc(AVIS[av])}</span>`:''}</td>`}).join('')}<td>${x.st.f.reduce((n,f)=>n+(f.imgs||[]).length,0)}${x.st.f.some(f=>(f.imgs||[]).length&&!f.autor)?'<br><span class="hint" style="color:var(--bad)">accord non confirmé</span>':''}</td><td>${esc(x.date)}</td><td><button class="sm" data-open="${esc(x.uid)}">Relire</button> <button class="ghost sm" data-rm="${esc(x.uid)}">Retirer</button></td></tr>`).join(''):`<tr><td colspan="10" class="muted">${CLASS.length?'Aucun élève ne correspond.':'Collez le dossier d\'un élève ci-dessus, ou ajoutez l\'élève d\'exemple pour tester.'}</td></tr>`;
+ $$('[data-open]').forEach(b=>b.onclick=()=>{kSel=b.dataset.open;location.hash='corriger'});
+ let arm=null;$$('[data-rm]').forEach(b=>b.onclick=async()=>{const u=b.dataset.rm,on=CLASS.find(x=>x.uid===u)?.cloud;if(arm!==b){arm=b;b.textContent=on?'Confirmer : effacer aussi en ligne':'Confirmer';return}
+ if(on){try{const c=await sb();const x=await c.from('dossiers').delete().eq('id',u);if(x.error)throw x.error}catch(er){toast(msgErr(er));return}}CLASS=CLASS.filter(x=>x.uid!==u);for(const k in IMG)if(k.startsWith('k:'+u+':'))delImg(k);saveClass();renderClass();toast('Élève retiré')});
+}
+const LV=['','Insuffisant','Fragile','Satisfaisant','Très satisfaisant'];
+function renderCorr(){
+ const has=CLASS.length>0;$('#k-none').hidden=has;$('#k-two').hidden=!has;if(!has)return;
+ if(!CLASS.find(x=>x.uid===kSel))kSel=CLASS[0].uid;
+ $('#k-sel').innerHTML=CLASS.map(x=>`<option value="${esc(x.uid)}" ${x.uid===kSel?'selected':''}>${esc(x.nom)} · ${esc(bacOf(x.st))}${x.classe?' · '+esc(x.classe):''}</option>`).join('');
+ const e=CLASS.find(x=>x.uid===kSel),rv=e.rev;rv.fiches??=[{},{},{},{},{}];rv.grille??={};
+ mountDoc(e.st,imFor(e.uid),'kp','#k-doc','#k-nav','#k-info');
+ $('#k-rev').innerHTML=`<h3>Mon retour à ${esc(e.st.p.prenom||e.nom)}</h3>
+ <p class="hint" style="margin-top:0">Dossier reçu le ${esc(e.date)}. Vos notes restent dans ce navigateur.</p>
+ ${e.st.f.map((f,i)=>{const a=audit(f);return`<details ${i===0?'open':''}><summary>Fiche ${i+1} · Pôle ${f.pole} <span class="pill ${state(f)}" style="margin-left:8px">${a.score}/12</span></summary>
+  <p class="hint" style="margin:0">${esc(f.op||f.libre||'Compétence non choisie')}</p>
+  <p class="hint" style="margin:4px 0">Manque : ${esc(a.r.filter(x=>!x[1]).map(x=>x[0]).join(' ; ')||'rien')}</p>
+  ${(f.imgs||[]).length?`<p class="hint" style="margin:4px 0;${f.autor?'':'color:var(--bad)'}">Photos : ${f.imgs.length} · accord du tuteur ${f.autor?'confirmé par l\'élève':'NON confirmé'}${(()=>{const en=e.st.ent.find(y=>y.nom&&y.nom===f.ent);return en?' · formulaire entreprise : '+({ok:'signé',demandee:'demandé',non:'refusé'}[en.aut]||'non demandé'):''})()}</p>`:''}
+  <label for="kr-a-${i}">Avis</label><select id="kr-a-${i}" data-f="${i}" data-x="avis">${Object.entries(AVIS).map(([k,v])=>`<option value="${k}" ${rv.fiches[i].avis===k?'selected':''}>${v||'—'}</option>`).join('')}</select>
+  <label for="kr-c-${i}">Commentaire pour l'élève</label><textarea id="kr-c-${i}" data-f="${i}" data-x="com" rows="3" style="margin-bottom:10px">${esc(rv.fiches[i].com||'')}</textarea></details>`}).join('')}
+ <h3 style="margin-top:18px">Positionnement sur les critères</h3>
+ ${CRIT.map((c,j)=>`<label for="kg-${j}" style="font-weight:500">${esc(c)}</label><select id="kg-${j}" data-g="${j}">${LV.map((l,k)=>`<option value="${k}" ${+rv.grille[j]===k?'selected':''}>${l||'—'}</option>`).join('')}</select>`).join('')}
+ <p class="hint">Positionnement indicatif : il ne remplace pas la grille officielle d'évaluation.</p>
+ <label for="kr-g">Commentaire général</label><textarea id="kr-g" rows="4">${esc(rv.general||'')}</textarea>
+ <div class="row" style="margin-top:12px">${e.cloud?'<button id="kr-send">Envoyer mon retour à l\'élève</button><button class="ghost sm" id="kr-copy">Copier le retour</button>':'<button id="kr-copy">Copier mon retour pour l\'élève</button>'}</div>
+ <p class="hint">${e.cloud?'L\'élève le voit dans son application dès sa prochaine connexion.':'L\'élève le colle dans Mon dossier → « J\'ai reçu le retour de mon professeur ».'}</p>
+ ${e.cloud?'<details><summary>L\'élève a perdu son code personnel</summary><p class="hint">Un nouveau code remplace l\'ancien. Donnez-le à l\'élève en main propre.</p><button class="ghost sm" id="kr-code">Créer un nouveau code personnel</button> <span class="codebig" id="kr-code-v"></span></details>':''}`;
+ const sv=()=>saveClass();
+ $$('#k-rev [data-f]').forEach(el=>el.oninput=()=>{rv.fiches[+el.dataset.f][el.dataset.x]=el.value;sv()});
+ $$('#k-rev [data-g]').forEach(el=>el.onchange=()=>{rv.grille[el.dataset.g]=+el.value;sv()});
+ $('#kr-g').oninput=e=>{rv.general=e.target.value;sv()};
+ $('#kr-copy').onclick=async()=>{const d0=new Date();const g=CRIT.map((c,j)=>rv.grille[j]?c+' : '+LV[rv.grille[j]]:'').filter(Boolean).join('\n');
+  const out=mkRetour(e,rv,g,d0);if(await copy(JSON.stringify(out)))toast('Retour copié : colle-le dans un message à l\'élève')};
+ function mkRetour(e,rv,g,d0){return{e22retour:1,uid:e.uid,date:`${String(d0.getDate()).padStart(2,'0')}/${String(d0.getMonth()+1).padStart(2,'0')}/${d0.getFullYear()}`,general:[rv.general,g].filter(Boolean).join('\n\n'),fiches:rv.fiches.map(x=>({avis:x.avis||'',com:x.com||''}))}}
+ if($('#kr-send'))$('#kr-send').onclick=async ev=>{const d0=new Date();const g=CRIT.map((c,j)=>rv.grille[j]?c+' : '+LV[rv.grille[j]]:'').filter(Boolean).join('\n');
+  ev.target.disabled=true;try{const c=await sb();const x=await c.rpc('envoyer_retour',{d:e.uid,retour:mkRetour(e,rv,g,d0)});if(x.error)throw x.error;toast('Retour envoyé à '+e.nom)}catch(er){toast(msgErr(er))}ev.target.disabled=false};
+ if($('#kr-code'))$('#kr-code').onclick=async()=>{try{const c=await sb();const x=await c.rpc('nouveau_code',{d:e.uid});if(x.error)throw x.error;$('#kr-code-v').textContent=x.data}catch(er){toast(msgErr(er))}};
+}
+$('#k-sel').onchange=e=>{kSel=e.target.value;renderCorr()};
+$('#k-demo').onclick=()=>{const st=fresh();st.uid='exemple';
+ Object.assign(st.p,{nom:'Exemple',prenom:'Élève',classe:'Première',etab:'Lycée des métiers de l\'hôtellerie',session:'2028',cursus:'Après une 3e générale, j\'ai choisi la cuisine parce que j\'aime cuisiner avec ma grand-mère depuis petit. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et une cuisine centrale.',projet:'Je souhaite faire une mention complémentaire en pâtisserie puis travailler en saison à la montagne.'});
+ st.ent=[{nom:'Le Bistrot des Halles',type:'Brasserie traditionnelle',pfmp:'PFMP 2',couverts:'80'}];
+ Object.assign(st.f[0],{op:'C1-1.5 Optimiser l\'organisation de la production',comp:'C1-1 Organiser la production',ent:'Le Bistrot des Halles',periode:'PFMP 2',titre:'Organisation de la mise en place du garde-manger',choix:'J\'ai choisi cette situation car c\'est la première fois que le chef m\'a laissé organiser seul ma mise en place pour le service du midi.',ctx:EX.ctx,cond:EX.cond,desc:EX.desc,auto:EX.auto});
+ Object.assign(st.f[1],{op:'C2-2.1 Communiquer avant le service avec le personnel de salle',comp:'C2-2 Communiquer à des fins commerciales',titre:'Annonce des suggestions au briefing',ctx:EX.ctx});
+ addStudent(JSON.stringify({e22:2,state:st,img:{}}),true);
+ const s2=fresh();s2.uid='exemple-csr';
+ Object.assign(s2.p,{bac:'CSR',nom:'Exemple CSR',prenom:'Élève',classe:'Première',etab:'Lycée des métiers de l\'hôtellerie',session:'2028',cursus:'Après une 3e générale, j\'ai choisi le service en salle parce que j\'aime le contact avec les clients. J\'ai fait 3 PFMP : une brasserie, un restaurant gastronomique et un hôtel.',projet:'Je souhaite faire une mention complémentaire en sommellerie puis travailler à l\'étranger.'});
+ s2.ent=[{nom:'Le Bistrot des Halles',type:'Brasserie traditionnelle',pfmp:'PFMP 2',couverts:'80'}];
+ Object.assign(s2.f[0],{op:'C1-1.7 Gérer les réclamations et les objections éventuelles',comp:'C1-1 Prendre en charge la clientèle',ent:'Le Bistrot des Halles',periode:'PFMP 2',titre:'Inventaire de la cave du jour et du bar',choix:EX_CSR.choix,ctx:EX_CSR.ctx,cond:EX_CSR.cond,desc:EX_CSR.desc,auto:EX_CSR.auto});
+ addStudent(JSON.stringify({e22:2,state:s2,img:{}}),true);toast('2 élèves d\'exemple ajoutés : Cuisine et CSR');
+};
+
+
+/* ---------- Classe en ligne (Supabase, serveur à Paris) ---------- */
+const SB_URL='https://eiymyfwqcxwilkxftjpu.supabase.co',SB_KEY='sb_publishable_edHwVX2VSctSWnT0Zli_gQ_9lE-_aZ_';
+let SBP=null;
+function sb(){return SBP??=loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js').then(()=>supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'dossierE22.auth.'+ROLE,persistSession:true,autoRefreshToken:true}})).catch(e=>{SBP=null;throw new Error('hors ligne')})}
+const ERR={'Code classe inconnu':'Ce code classe n\'existe pas. Vérifie-le avec ton professeur.','Code personnel incorrect':'Ce code personnel est incorrect.','Code professeur incorrect':'Code professeur incorrect.','Dossier introuvable':'Ce dossier n\'existe plus en ligne.','Invalid login credentials':'E-mail ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet e-mail : connectez-vous.','hors ligne':'Pas de connexion internet.','Failed to fetch':'Pas de connexion internet.','Trop de dossiers sur cet appareil':'Trop de dossiers créés sur cet appareil.'};
+const msgErr=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Password should be/i.test(m))return 'Mot de passe trop court (6 caractères minimum).';return 'Erreur : '+m};
+const hm=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const imgIds=()=>[...new Set([S.p.ill,...S.f.flatMap(f=>f.imgs.map(m=>m.id))].filter(Boolean))];
+
+/* Élève */
+async function sessionEleve(c){const{data}=await c.auth.getSession();if(data.session)return;const x=await c.auth.signInAnonymously();if(x.error)throw x.error;if(S.cloud?.code){const y=await c.rpc('retrouver_dossier',{code_perso:S.cloud.code});if(y.error)throw y.error}}
+let tPush,pushing=false;
+function schedPush(){if(ROLE!=='el'||!S.cloud?.d)return;clearTimeout(tPush);tPush=setTimeout(push,4000)}
+async function push(){if(ROLE!=='el'||!S.cloud?.d)return;if(pushing){schedPush();return}pushing=true;const cl=S.cloud;
+ try{const c=await sb();await sessionEleve(c);const{cloud,retour,...etat}=S;
+  const x=await c.rpc('sauver_dossier',{d:cl.d,etat,prenom:S.p.prenom||'',nom:S.p.nom||'',bac:BAC});if(x.error)throw x.error;
+  cl.up??={};const ids=imgIds();
+  for(const id of ids)if(!cl.up[id]&&IMG[id]){const u=await c.from('photos').upsert({dossier_id:cl.d,img_id:id,data:IMG[id]});if(u.error)throw u.error;cl.up[id]=1}
+  for(const id of Object.keys(cl.up))if(!ids.includes(id)){const u=await c.from('photos').delete().eq('dossier_id',cl.d).eq('img_id',id);if(!u.error)delete cl.up[id]}
+  const q=await c.from('dossiers').select('retour').eq('id',cl.d).maybeSingle();
+  if(!q.error&&q.data?.retour&&JSON.stringify(q.data.retour)!==JSON.stringify(S.retour)){S.retour=q.data.retour;renderRetour();toast('Nouveau retour de ton professeur : va dans Mon dossier')}
+  cl.sent=Date.now();cl.err='';persist();
+ }catch(e){const m=msgErr(e);if(m===ERR['Dossier introuvable']){S.cloud=null;persist();toast('Ton dossier en ligne n\'est plus relié à cet appareil (ouvert sur un autre appareil ou retiré par ton professeur). Ton travail reste ici.')}else cl.err=navigator.onLine?m:ERR['hors ligne']}
+ finally{pushing=false;renderCloud()}}
+addEventListener('online',()=>schedPush());
+async function rejoindre(){const code=$('#cl-code').value.trim();if(!code){toast('Écris le code classe donné par ton professeur');return}
+ if(!$('#cl-ok').checked){toast('Coche d\'abord la case d\'accord');return}
+ if(!S.p.prenom){toast('Écris d\'abord ton prénom dans le profil ci-dessous');$('#p-prenom').focus();return}
+ $('#cl-go').disabled=true;
+ try{const c=await sb();await sessionEleve(c);const x=await c.rpc('rejoindre_classe',{code_classe:code,prenom:S.p.prenom||'',nom:S.p.nom||'',bac:BAC});if(x.error)throw x.error;
+  const d=x.data[0];S.cloud={d:d.dossier,code:d.code_perso,classe:d.classe,up:{},since:Date.now()};persist();renderCloud();toast('Bienvenue dans la classe '+d.classe+' !');push()}
+ catch(e){toast(msgErr(e));$('#cl-go').disabled=false}}
+async function retrouver(){const code=$('#cl-perso').value.trim();if(!code){toast('Écris ton code personnel');return}
+ $('#cl-find').disabled=true;
+ try{const c=await sb();const{data}=await c.auth.getSession();if(!data.session){const a=await c.auth.signInAnonymously();if(a.error)throw a.error}
+  const x=await c.rpc('retrouver_dossier',{code_perso:code});if(x.error)throw x.error;const d=x.data[0];
+  const q=await c.from('dossiers').select('etat,retour').eq('id',d.dossier).single();if(q.error)throw q.error;
+  const ph=await c.from('photos').select('img_id,data').eq('dossier_id',d.dossier);if(ph.error)throw ph.error;
+  const st=q.data.etat;if(st?.f&&st?.p){S=st;S.f.forEach(f=>f.imgs??=[])}
+  S.retour=q.data.retour||S.retour;S.cloud={d:d.dossier,code:code.toUpperCase().replace(/\s/g,''),classe:d.classe,up:{},since:Date.now()};
+  for(const r of ph.data){await putImg(r.img_id,r.data);S.cloud.up[r.img_id]=1}
+  persist();all();toast('Dossier retrouvé : tu peux continuer ici')}
+ catch(e){toast(msgErr(e))}$('#cl-find').disabled=false}
+let armCl=false;
+async function quitter(ev){if(!armCl){armCl=true;ev.target.textContent='Confirmer : effacer mon dossier en ligne';setTimeout(()=>{armCl=false;renderCloud()},5000);return}
+ try{const c=await sb();await sessionEleve(c);const x=await c.from('dossiers').delete().eq('id',S.cloud.d);if(x.error)throw x.error;S.cloud=null;persist();toast('Ton dossier en ligne est effacé. Ton travail reste sur cet appareil.')}catch(e){toast(msgErr(e))}armCl=false;renderCloud()}
+function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');
+ const st=!cl?'':cl.err?`<span class="cl-ko">${esc(cl.err)}</span> Ton travail est gardé sur cet appareil et partira dès que possible.`:cl.sent?`<span class="cl-ok">✓ Envoyé à ton professeur le ${hm(cl.sent)}</span>`:'Envoi en cours…';
+ $('#x-cloud').innerHTML=cl?`Ton dossier est envoyé <b>automatiquement</b> à ton professeur (classe ${esc(cl.classe)}). ${st}`:`Rejoins ta classe en ligne dans <a href="#profil">Mon profil</a> : ton dossier sera envoyé tout seul à ton professeur.`;
+ box.innerHTML=cl?`<h3 style="margin-top:0">Ma classe en ligne : ${esc(cl.classe)}</h3>
+  <p>${st}</p>
+  <p>Ton code personnel : <span class="codebig">${esc(cl.code)}</span><br><span class="hint">Note-le dans ton carnet. Il sert à retrouver ton dossier sur un autre appareil (téléphone, ordinateur du lycée). Ne le donne à personne.</span></p>
+  <div class="row"><button class="sm" id="cl-now">Envoyer maintenant</button><button class="ghost sm" id="cl-quit">Effacer mon dossier en ligne</button></div>`
+ :`<h3 style="margin-top:0">Rejoindre ma classe en ligne</h3>
+  <p style="margin-top:0">Ton professeur te donne un <b>code classe</b>. Ensuite, ton dossier et tes photos lui sont envoyés tout seuls, et tu reçois ses commentaires ici.</p>
+  <label for="cl-code">Code classe</label><input id="cl-code" autocomplete="off" autocapitalize="characters" placeholder="Ex. K7P2QX" style="max-width:220px;text-transform:uppercase">
+  <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="cl-ok" style="width:22px;height:22px;flex:none;margin-top:2px"><span>J'accepte que mon dossier et mes photos soient enregistrés sur le serveur de l'application (en France) et lus par mon professeur, jusqu'à la fin de l'épreuve. <a href="#confidentialite">En savoir plus</a></span></label>
+  <div class="row" style="margin-top:10px"><button id="cl-go">Rejoindre la classe</button></div>
+  <details style="margin-top:12px"><summary>J'ai déjà un code personnel (je change d'appareil)</summary>
+  <label for="cl-perso">Mon code personnel</label><input id="cl-perso" autocomplete="off" placeholder="Ex. AB3D-K7P2QX" style="max-width:240px;text-transform:uppercase">
+  <p class="hint">Attention : le dossier en ligne remplace celui de cet appareil.</p><button class="sm" id="cl-find">Retrouver mon dossier</button></details>`;
+ if(cl){$('#cl-now').onclick=()=>{cl.err='';push()};$('#cl-quit').onclick=quitter}else{$('#cl-go').onclick=rejoindre;$('#cl-find').onclick=retrouver}}
+
+/* Professeur */
+let KC={classes:[],prof:false,user:null};
+async function profEtat(){const c=await sb();const{data}=await c.auth.getSession();KC.user=data.session?.user||null;KC.prof=false;KC.classes=[];
+ if(KC.user){const p=await c.from('profs').select('user_id');KC.prof=!!p.data?.length;if(KC.prof){const k=await c.from('classes').select('id,code,nom,created_at').order('created_at');KC.classes=k.data||[]}}}
+async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p class="muted">Connexion à la classe en ligne…</p>';try{await profEtat()}catch(e){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p class="cl-ko">${esc(msgErr(e))}</p><button class="sm" id="kc-retry">Réessayer</button>`;$('#kc-retry').onclick=()=>renderKC(true);return}}
+ if(!KC.user){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3>
+  <p style="margin-top:0">Connectez-vous pour recevoir automatiquement les dossiers de vos élèves et leur renvoyer vos commentaires.</p>
+  <div class="g2"><div><label for="kc-mail">E-mail</label><input id="kc-mail" type="email" autocomplete="username"></div><div><label for="kc-pw">Mot de passe</label><input id="kc-pw" type="password" autocomplete="current-password"></div></div>
+  <div class="row" style="margin-top:10px"><button id="kc-in">Se connecter</button><button class="ghost sm" id="kc-up">Créer mon compte professeur</button></div>
+  <p class="hint">Utilisez votre adresse académique. Le mot de passe doit faire au moins 8 caractères.</p>`;
+  const go=async up=>{const email=$('#kc-mail').value.trim(),password=$('#kc-pw').value;if(!email||!password){toast('E-mail et mot de passe');return}if(up&&password.length<8){toast('Mot de passe : 8 caractères minimum');return}
+   try{const c=await sb();const x=up?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});if(x.error)throw x.error;if(up&&!x.data.session){toast('Compte créé : confirmez votre e-mail puis connectez-vous');return}renderKC(true)}catch(e){toast(msgErr(e))}};
+  $('#kc-in').onclick=()=>go(false);$('#kc-up').onclick=()=>go(true);$('#kc-pw').onkeydown=e=>{if(e.key==='Enter')go(false)};return}
+ const out=`<button class="ghost sm" id="kc-out">Se déconnecter</button>`;
+ if(!KC.prof){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p style="margin-top:0">Connecté : ${esc(KC.user.email||'')}. Pour activer votre espace professeur, entrez le <b>code professeur</b> (donné par le responsable de l'application).</p>
+  <label for="kc-pc">Code professeur</label><input id="kc-pc" autocomplete="off" style="max-width:220px;text-transform:uppercase">
+  <div class="row" style="margin-top:10px"><button id="kc-act">Activer</button>${out}</div>`;
+  $('#kc-act').onclick=async()=>{try{const c=await sb();const x=await c.rpc('devenir_prof',{code:$('#kc-pc').value});if(x.error)throw x.error;toast('Espace professeur activé');renderKC(true)}catch(e){toast(msgErr(e))}};
+  $('#kc-out').onclick=logout;return}
+ const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
+ box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Ma classe en ligne</h3><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
+  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td>${n(k.id)}</td><td><button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button></td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
+  <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Recevoir les dossiers</button></div>
+  <p class="hint" id="kc-msg">Les élèves entrent le code dans Mon profil → « Rejoindre ma classe en ligne ».</p>`;
+ $('#kc-out').onclick=logout;
+ $('#kc-new').onclick=async()=>{const nom=$('#kc-nom').value.trim();if(!nom){toast('Donnez un nom à la classe');return}try{const c=await sb();const x=await c.rpc('creer_classe',{nom});if(x.error)throw x.error;toast('Classe créée : code '+x.data[0].code);renderKC(true)}catch(e){toast(msgErr(e))}};
+ $('#kc-get').onclick=recevoir;
+ let arm=null;$$('[data-kdel]').forEach(b=>b.onclick=async()=>{if(arm!==b){arm=b;b.textContent='Confirmer : effacer la classe et tous ses dossiers en ligne';return}
+  try{const c=await sb();const x=await c.from('classes').delete().eq('id',b.dataset.kdel);if(x.error)throw x.error;const gone=CLASS.filter(y=>y.cl===b.dataset.kdel).map(y=>y.uid);CLASS=CLASS.filter(y=>!gone.includes(y.uid));for(const k in IMG)if(gone.some(u=>k.startsWith('k:'+u+':')))delImg(k);saveClass();renderClass();toast('Classe supprimée');renderKC(true)}catch(e){toast(msgErr(e))}})}
+async function logout(){try{const c=await sb();await c.auth.signOut()}catch(e){}renderKC(true)}
+async function recevoir(){const b=$('#kc-get');b.disabled=true;$('#kc-msg').textContent='Réception des dossiers…';
+ try{const c=await sb();const q=await c.from('dossiers').select('id,classe_id,prenom,nom,bac,etat,maj');if(q.error)throw q.error;
+  const ph=await c.from('photos').select('dossier_id,img_id');if(ph.error)throw ph.error;
+  let nb=0,np=0;
+  for(const r of q.data){const st=r.etat?.f&&r.etat?.p?r.etat:Object.assign(fresh(),{p:{prenom:r.prenom||'',nom:r.nom||'',bac:r.bac||'Cuisine',classe:''}});st.uid=r.id;
+   const old=CLASS.find(x=>x.uid===r.id);const e={uid:r.id,cloud:1,cl:r.classe_id,nom:[r.nom,r.prenom].filter(Boolean).join(' ')||'Élève sans nom',classe:st.p.classe||'',date:hm(r.maj),st,rev:old?.rev||{fiches:[{},{},{},{},{}],grille:{}}};
+   if(old)Object.assign(old,e);else CLASS.push(e);nb++}
+  for(const p of ph.data){const k='k:'+p.dossier_id+':'+p.img_id;if(IMG[k])continue;const x=await c.from('photos').select('data').eq('dossier_id',p.dossier_id).eq('img_id',p.img_id).single();if(!x.error){await putImg(k,x.data.data);np++}}
+  const ids=new Set(q.data.map(r=>r.id));const gone=CLASS.filter(x=>x.cloud&&!ids.has(x.uid)).map(x=>x.uid);CLASS=CLASS.filter(x=>!gone.includes(x.uid));
+  CLASS.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));saveClass();renderClass();renderKC();
+  $('#kc-msg').textContent=`${nb} dossier${nb>1?'s':''} reçu${nb>1?'s':''}${np?`, ${np} nouvelle${np>1?'s':''} photo${np>1?'s':''}`:''} — ${hm(Date.now())}.`}
+ catch(e){toast(msgErr(e));$('#kc-msg').textContent=msgErr(e)}b.disabled=false}
+
+/* ---------- Rôle et navigation ---------- */
+/* Vue professeur : uniquement par le lien …/dossier-e22/?prof (pas de bouton pour les élèves) */
+const PROF_URL=/[?&]prof\b/.test(location.search);let ROLE=PROF_URL?'prof':'el';try{localStorage.removeItem(RKEY)}catch(e){}
+function setRole(r){ROLE=r;document.body.dataset.role=r;$('#r-el').classList.toggle('on',r==='el');$('#r-prof').classList.toggle('on',r==='prof');head();
+ const v=location.hash.slice(1);if((r==='prof')!==PV.includes(v))location.hash=r==='prof'?'classe':'accueil';else route()}
+$('#r-el').onclick=()=>setRole('el');
+function setBac(b){if(BAC===b)return;S.p.bac=b;save();bind();head();route();toast(b==='CSR'?'Dossier Salle · CSR':'Dossier Cuisine')}
+$('#b-cui').onclick=()=>setBac('Cuisine');$('#b-csr').onclick=()=>setBac('CSR');$('#r-prof').onclick=()=>setRole('prof');
+const EV=['accueil','profil','entreprises','journal','fiches','conclusion','oral','export','confidentialite'],PV=['classe','corriger','guide','confidentialite'];
+/* Information RGPD au premier lancement (élève) */
+const showInfo=()=>{if(ROLE!=='el')return;$('#m-bac').value=BAC;$('#m-ok').checked=!!S.consent;$('#m-go').disabled=!S.consent;$('#m-rgpd').classList.add('on');$('#m-ok').focus()};
+$('#m-ok').onchange=e=>{$('#m-go').disabled=!e.target.checked};
+$('#m-go').onclick=()=>{S.p.bac=$('#m-bac').value;const d=new Date();S.consent=S.consent||`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;save();$('#m-rgpd').classList.remove('on');all()};
+$('#m-more').onclick=()=>$('#m-rgpd').classList.remove('on');
+$('#c-reshow').onclick=showInfo;
+addEventListener('hashchange',()=>{if(ROLE==='el'&&!S.consent&&location.hash!=='#confidentialite')showInfo()});
+let clr=false;$('#k-clear').onclick=e=>{if(!CLASS.length)return;if(!clr){clr=true;e.target.textContent='Confirmer : effacer '+CLASS.length+' dossier(s)';setTimeout(()=>{clr=false;e.target.textContent='Effacer toute la classe'},4000);return}
+ for(const k in IMG)if(k.startsWith('k:'))delImg(k);CLASS=[];saveClass();renderClass();clr=false;e.target.textContent='Effacer toute la classe';toast('Classe effacée')};
+function route(){
+ const h=location.hash.slice(1),list=ROLE==='prof'?PV:EV;const v=list.includes(h)?h:list[0];
+ $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ $$('#nav a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ ({entreprises:renderEnt,journal:renderJ,fiches:renderF,oral:()=>{renderPlan();renderQA()},export:()=>{buildDoc();renderCloud()},profil:renderCloud,classe:()=>{renderClass();renderKC(!KC.loaded);KC.loaded=1},corriger:renderCorr})[v]?.();
+ $('#nav a[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function all(){bind();wc();head();meter();renderIll();route()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+document.body.dataset.role=ROLE;$('#r-el').classList.toggle('on',ROLE==='el');$('#r-prof').classList.toggle('on',ROLE==='prof');
+all();tDraw();
+if(ROLE==='el'&&!S.consent&&location.hash!=='#confidentialite')showInfo();
+loadImgs().then(()=>{renderIll();route();if(ROLE==='el'&&S.cloud?.d)push()});
+}
+</script>
+</body>
+</html>
