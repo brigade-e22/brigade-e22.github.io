@@ -742,7 +742,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
-const APP_VERSION='2.5-bêta7 (18/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta8 (19/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
@@ -977,7 +977,7 @@ function codeOf(st=S){return String(st?.p?.code||'').trim().toUpperCase()}
 window.claude?.hot?.snapshot?.(()=>S);
 let tSave,saveErr='',lastHist=0;
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));saveErr=''}catch(e){saveErr='Espace plein sur cet appareil : télécharge ta sauvegarde, puis supprime des photos inutilisées.';toast(saveErr)}if(typeof renderSync==='function')renderSync()}
-function save(){S.modAt=Date.now();clearTimeout(tSave);if(typeof savePill==='function')savePill(true);tSave=setTimeout(()=>{writeLocal();if(typeof savePill==='function')savePill(false);if(Date.now()-lastHist>15*60000&&hasContent(S)&&typeof histAdd==='function'){lastHist=Date.now();histAdd('Sauvegarde automatique')}},250);meter();if(typeof schedPush==='function')schedPush();if(typeof renderSync==='function')renderSync()}
+function save(){S.modAt=Date.now();clearTimeout(tSave);if(typeof savePill==='function')savePill(true);tSave=setTimeout(()=>{tSave=null;writeLocal();if(typeof savePill==='function')savePill(false);if(Date.now()-lastHist>15*60000&&hasContent(S)&&typeof histAdd==='function'){lastHist=Date.now();histAdd('Sauvegarde automatique')}},250);meter();if(typeof schedPush==='function')schedPush();if(typeof renderSync==='function')renderSync()}
 const persist=()=>writeLocal();
 const get=k=>k.split('.').reduce((o,p)=>o?.[p],S);
 const set=(k,v)=>{const a=k.split('.');let o=S;a.slice(0,-1).forEach(p=>o=o[p]??=({}));o[a.at(-1)]=v;save()};
@@ -1069,7 +1069,7 @@ function drawPv(key,box,labels){if(!box||!box.isConnected)return;
    Les données nominatives du CV restent UNIQUEMENT sur cet appareil (clé à part) : jamais dans le dossier,
    jamais envoyées au professeur ni à Supabase, effacées par « Terminer ma séance ». */
 const CVK='dossierE22.cv.local';let CVL={};try{CVL=JSON.parse(localStorage.getItem(CVK))||{}}catch(e){}
-const saveCv=()=>{try{localStorage.setItem(CVK,JSON.stringify(CVL))}catch(e){}};
+const saveCv=()=>{try{localStorage.setItem(CVK,JSON.stringify(CVL))}catch(e){toast('CV non enregistré : vérifie l’espace disponible sur cet appareil.')}};
 const CVF=[['prenom','Prénom'],['nom','Nom'],['tel','Téléphone'],['mail','Courriel'],['ville','Ville'],['permis','Permis, mobilité'],['qual','Mes qualités (une par ligne)'],['lang','Langues'],['loisirs','Centres d\'intérêt'],['obj','Mon objectif professionnel']];
 function cvHTML(st=S){const B=bacOf(st),c=CVL,L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
  const ents=st.ent.filter(e=>e.nom),comps=[...new Set(st.f.map(f=>f.op||f.libre).filter(Boolean))];
@@ -1149,7 +1149,7 @@ function fzOpen(k){const ta=document.querySelector(`textarea[data-k="${k}"]`),d=
 function fzClose(){if(!FZ)return;const{ta,d,m1,m2,h}=FZ;m1.replaceWith(ta);m2.replaceWith(d);ta.style.height=h;$('#fzm').hidden=true;document.body.style.overflow='';FZ=null;wc();ta.focus()}
 function fzSaved(t){const e=$('#fzs');if(e)e.textContent=t||(S.modAt?'✓ Enregistré · '+new Date(S.modAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')}
 let tPill,PILL=false;function savePill(on){if(ROLE!=='el')return;if(on){if(!document.activeElement?.matches?.('textarea,input[type=text],input:not([type])'))return;PILL=true}else{if(!PILL)return;PILL=false}if(FZ){fzSaved(on?'Enregistrement…':'');return}let p=$('#savepill');if(!p){p=document.createElement('div');p.id='savepill';p.setAttribute('aria-hidden','true');document.body.append(p)}
- p.textContent=on?'Enregistrement…':'✓ Enregistré sur cet appareil';p.classList.add('on');clearTimeout(tPill);if(!on)tPill=setTimeout(()=>p.classList.remove('on'),1800)}
+ p.textContent=on?'Enregistrement…':saveErr?'Échec de l’enregistrement local':'✓ Enregistré sur cet appareil';p.classList.add('on');clearTimeout(tPill);if(!on)tPill=setTimeout(()=>p.classList.remove('on'),1800)}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-fz]');if(b)fzOpen(b.dataset.fz)});
 function head(){
  if(ROLE==='prof'){$('#who').textContent='Bac Pro Cuisine et CSR — épreuve E22 · vue professeur';return}
@@ -1750,10 +1750,13 @@ function renderCritBox(){const box=$('#k-crit');if(!box||box.dataset.on)return;b
  <div class="g3">${Object.keys(CRIT_DEF).map(k=>`<div><label for="kc-${k}">${esc(CRIT_LAB[k])}</label><input id="kc-${k}" type="number" min="0" max="1000" value="${c[k]}"></div>`).join('')}</div>
  <div class="row" style="margin-top:10px"><button class="sm" id="kc-save">Appliquer sur cet ordinateur</button><select id="kc-cls" style="width:auto" aria-label="Classe en ligne"></select><button class="ghost sm" id="kc-send">Envoyer aux élèves de cette classe</button><button class="ghost sm" id="kc-def">Valeurs par défaut</button></div>`;
  const val=()=>fixCrit(Object.fromEntries(Object.keys(CRIT_DEF).map(k=>[k,$('#kc-'+k).value])));
- const fillCls=()=>{const s=$('#kc-cls');const own=(KC.classes||[]).filter(k=>k.role==='responsable');s.innerHTML=own.length?own.map(k=>`<option value="${esc(k.id)}">${esc(k.nom)}</option>`).join(''):'<option value="">(classe en ligne requise)</option>';$('#kc-send').disabled=!own.length};fillCls();box.fill=fillCls;
+ const fillCls=()=>{const s=$('#kc-cls'),prev=s.value;const own=(KC.classes||[]).filter(k=>k.role==='responsable');s.innerHTML=own.length?own.map(k=>`<option value="${esc(k.id)}">${esc(k.nom)}</option>`).join(''):'<option value="">(classe en ligne requise)</option>';if(own.some(k=>k.id===prev))s.value=prev;$('#kc-send').disabled=!own.length};fillCls();box.fill=fillCls;
  $('#kc-save').onclick=()=>{PCRIT=val();localStorage.setItem('dossierE22.criteres',JSON.stringify(PCRIT));renderClass();toast('Réglage appliqué sur cet ordinateur')};
  $('#kc-def').onclick=()=>{for(const k in CRIT_DEF)$('#kc-'+k).value=CRIT_DEF[k]};
- $('#kc-send').onclick=async()=>{const cid=$('#kc-cls').value;if(!cid)return;try{const c=await sb();const cv={...val(),...(KC.crit[cid]?.taf?{taf:KC.crit[cid].taf}:{}),...(KC.crit[cid]?.att?{att:KC.crit[cid].att}:{})};const r=await c.rpc('regler_criteres',{c:cid,criteres:cv});if(r.error)throw r.error;KC.crit[cid]=cv;renderClass();toast('Réglage envoyé : les élèves le recevront à leur prochaine connexion')}catch(e){toast(msgErr(e))}}}
+ $('#kc-send').onclick=async()=>{const cid=$('#kc-cls').value;if(!cid)return;
+ const user=KC.user?.id,key=tafKey(user,cid);if(!user||tafPending.has(key))return;
+ tafPending.add(key);try{const c=await sb();if(!await classeAJour(c,cid,user))return;
+ const cv={...val(),...(KC.crit[cid]?.taf?{taf:KC.crit[cid].taf}:{}),...(KC.crit[cid]?.att?{att:KC.crit[cid].att}:{})};const r=await c.rpc('regler_criteres',{c:cid,criteres:cv});if(r.error)throw r.error;if(KC.user?.id!==user)return;KC.crit[cid]=cv;renderClass();toast('Réglage envoyé : les élèves le recevront à leur prochaine connexion')}catch(e){toast(msgErr(e))}finally{tafPending.delete(key)}}}
 const LV=['','Insuffisant','Fragile','Satisfaisant','Très satisfaisant'];
 /* ---------- Noms des élèves : gardés UNIQUEMENT dans ce navigateur (jamais envoyés en ligne) ----------
    V2 : la clé associe la classe et le code (« 1re Cuisine A|C01 ») : deux élèves C01 de classes différentes
@@ -1903,10 +1906,13 @@ const saveEch=()=>localStorage.setItem(ECHKEY,JSON.stringify(ECH));
 function retards(x,stl){const today=new Date().toISOString().slice(0,10),out=[];
  ECH.forEach(e=>{if(e.date>=today||(e.cls&&e.cls!==x.cn))return;x.st.f.forEach((f,i)=>{if(e.pole!=='all'&&+e.pole!==f.pole)return;if(ERANK[stl[i]]<ERANK[e.etat])out.push(`Pôle ${f.pole} : ${ECHT[e.etat]} attendue le ${e.date.split('-').reverse().join('/')}`)})});tafRet(x,stl,today,out);return out}
 function renderEch(){const box=$('#k-ech');if(!box)return;const cl=cClasses();
+ const key=JSON.stringify([cl,ECH]);if(box.echKey===key)return;box.echKey=key;
+ const prior=['ke-d','ke-c','ke-p','ke-e'].map(id=>$('#'+id)?.value);
  box.innerHTML=`<p class="hint" style="margin-top:0">Une échéance non tenue affiche une alerte dans le tableau et le filtre « En retard ». Réglage gardé sur cet ordinateur.</p>
  ${ECH.length?`<ul style="margin:0 0 8px">${ECH.map((e,j)=>`<li>${esc(e.date.split('-').reverse().join('/'))} · ${esc(e.cls||'toutes les classes')} · ${e.pole==='all'?'toutes les fiches':'fiche du pôle '+esc(e.pole)} ${esc(ECHT[e.etat])} <button class="ghost sm" data-ed="${j}">Retirer</button></li>`).join('')}</ul>`:''}
  <div class="row"><input type="date" id="ke-d" aria-label="Date de l'échéance" style="width:auto"><select id="ke-c" aria-label="Classe" style="width:auto"><option value="">Toutes les classes</option>${cl.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select id="ke-p" aria-label="Fiche" style="width:auto"><option value="all">Toutes les fiches</option>${[1,2,5,3,4].map(p=>`<option value="${p}">Fiche du pôle ${p}</option>`).join('')}</select><select id="ke-e" aria-label="État attendu" style="width:auto">${Object.entries(ECHT).map(([k,v])=>`<option value="${k}" ${k==='ready'?'selected':''}>${v}</option>`).join('')}</select><button class="sm" id="ke-add">Ajouter l'échéance</button></div>`;
- $('#ke-add').onclick=()=>{const d=$('#ke-d').value;if(!d){toast('Choisissez une date');return}ECH.push({date:d,cls:$('#ke-c').value,pole:$('#ke-p').value,etat:$('#ke-e').value});ECH.sort((a,b)=>a.date.localeCompare(b.date));saveEch();renderClass()};
+ ['ke-d','ke-c','ke-p','ke-e'].forEach((id,i)=>{if(prior[i])$('#'+id).value=prior[i]});
+ $('#ke-add').onclick=()=>{const d=$('#ke-d').value;if(!d){toast('Choisissez une date');return}ECH.push({date:d,cls:$('#ke-c').value,pole:$('#ke-p').value,etat:$('#ke-e').value});ECH.sort((a,b)=>a.date.localeCompare(b.date));saveEch();$('#ke-d').value='';renderClass()};
  $$('#k-ech [data-ed]').forEach(b=>b.onclick=()=>{ECH.splice(+b.dataset.ed,1);saveEch();renderClass()})}
 /* ---------- V2.5 · Attendus par niveau et « Travail à faire » (envoyé avec les réglages de la classe en ligne, sans changement de base) ---------- */
 const NIV=['Seconde','Première','Terminale'],nivOf=st=>NIV.includes(st?.p?.classe)?st.p.classe:'';
@@ -1937,12 +1943,40 @@ function renderNiv(){let b=$('#k-niv');if(!b){b=document.createElement('div');b.
  b.innerHTML=NIV.map(n=>{const g=CLASS.filter(x=>nivOf(x.st)===n);if(!g.length)return'';const a=g.filter(x=>{const v=kNivAtt(x);return v.ok===v.tot}).length;return`<button type="button" class="${$('#k-fn').value===n?'':'ghost '}sm" data-kniv="${n}" title="${esc('Attendus : '+attOf(kCid(g[0]),n).map(k=>CIB[k]).join(', '))}">${n}s : ${g.length} · ${a} à jour</button>`}).join('')+(CLASS.length?'<span class="hint">Attendus de niveau : repères de l\'application ou réglés par la classe, pas des exigences nationales.</span>':'');
  $$('[data-kniv]').forEach(x=>x.onclick=()=>{$('#k-fn').value=$('#k-fn').value===x.dataset.kniv?'':x.dataset.kniv;renderClass()})}
 let TAFC='',TAFED=null;/* TAFED : {m:'edit'|'dup', j, id, v} brouillon du formulaire (lot 1) */
-function renderTaf(){const box=$('#k-taf');if(!box)return;const cls=(KC.classes||[]).filter(c=>c.role==='responsable');
- if(!KC.user||!cls.length){box.innerHTML='<p class="hint">Connectez-vous et créez une classe en ligne pour envoyer du travail à faire.</p>';return}
+const tafKey=(user,cid)=>'dossierE22.taf.'+user+'.'+cid;
+ // JSONB peut restituer les propriétés dans un ordre différent.
+const canonCrit=v=>JSON.stringify(v||{},(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)
+  ?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+async function classeAJour(c,cid,user){
+ const {data,error}=await c.from('classes').select('criteres').eq('id',cid).single();
+ if(error)throw error;
+ if(KC.user?.id!==user)return false;
+ if(canonCrit(data.criteres)===canonCrit(KC.crit[cid]))return true;
+ toast('La classe a changé. Rechargez la page et vérifiez les travaux avant de renvoyer.');
+ return false
+}
+const tafPending=new Set(),tafMemory=new Map();
+function tafDraft(key,value){
+ try{
+  if(value===undefined){if(!tafMemory.has(key))tafMemory.set(key,JSON.parse(sessionStorage.getItem(key)||'null'));return tafMemory.get(key)}
+  if(value){tafMemory.set(key,value);sessionStorage.setItem(key,JSON.stringify(value))}
+  else{tafMemory.delete(key);sessionStorage.removeItem(key)}
+ }catch(e){if(value)toast('Brouillon disponible uniquement sur cette page')}
+}
+function renderTaf(force=false){const box=$('#k-taf');if(!box)return;const cls=(KC.classes||[]).filter(c=>c.role==='responsable');
+ if(!KC.user||!cls.length){box.oninput=null;box.tafKey=null;TAFED=null;TAFC='';box.innerHTML='<p class="hint">Connectez-vous et créez une classe en ligne pour envoyer du travail à faire.</p>';return}
  if(!cls.some(c=>c.id===TAFC))TAFC=cls[0].id;const kl=cls.find(c=>c.id===TAFC),l=tafList(KC.crit[TAFC]),today=auj(),ev=CLASS.filter(x=>x.cloud&&kCid(x)===TAFC);
- const ed=TAFED?.m==='edit',v=TAFED?.v||{};
- box.innerHTML=`<p class="hint" style="margin-top:0">Visible par les élèves de la classe (sans aucun nom). Leur avancement se calcule tout seul.</p>${cls.length>1?`<label for="kt-c">Classe</label><select id="kt-c" style="width:auto">${cls.map(c=>`<option value="${esc(c.id)}" ${c.id===TAFC?'selected':''}>${esc(c.nom)} (${esc(c.code||'')})</option>`).join('')}</select>`:`<p><b>${esc(kl.nom)}</b></p>`}
- ${l.length?`<ul class="ul0">${l.map((t,j)=>{const g=ev.filter(x=>!t.n||nivOf(x.st)===t.n),ok=g.filter(x=>cibPct(x.st,t.k,kFlag(x).st,t.e)>=100).length;return`<li class="taf${t.d<today&&ok<g.length?' late':''}${ed&&TAFED.j===j?' ok':''}"><div><b>${esc(t.t||CIB[t.k])}</b> <span class="hint">· ${esc(jFr(t.d))} · ${esc(t.n||'tous niveaux')} · ${esc(CIB[t.k])}</span>${t.c?`<br>${esc(t.c)}`:''}<br><span class="hint">${ok}/${g.length} élève${g.length>1?'s':''} à jour</span></div><div class="row kt-act" style="gap:4px;flex-wrap:wrap"><button type="button" class="ghost sm" data-kte="${j}" aria-label="Modifier ${esc(t.t||CIB[t.k])}">✏️ Modifier</button><button type="button" class="ghost sm" data-ktp="${j}" aria-label="Dupliquer ${esc(t.t||CIB[t.k])}">⧉ Dupliquer</button><button type="button" class="ghost sm" data-ktd="${j}" aria-label="Retirer ${esc(t.t||CIB[t.k])}">🗑 Retirer</button></div></li>`}).join('')}</ul>`:'<p class="hint">Aucun travail envoyé à cette classe.</p>'}
+ const cid=TAFC,user=KC.user.id,key=tafKey(user,cid);
+ const signature=JSON.stringify([key,cls.map(c=>[c.id,c.nom,c.code]),l,KC.crit[cid]?.att]);
+ const keep=!force&&box.tafKey===signature&&$('#kt-t');
+ const draft=tafDraft(key);
+ if(box.tafUser!==key||!box.tafKey){TAFED=draft?.mode||null;box.tafUser=key}
+ box.tafKey=signature;
+ const ed=TAFED?.m==='edit',v=draft?.fields||TAFED?.v||{};
+ const list=` ${l.length?`<ul class="ul0">${l.map((t,j)=>{const g=ev.filter(x=>!t.n||nivOf(x.st)===t.n),ok=g.filter(x=>cibPct(x.st,t.k,kFlag(x).st,t.e)>=100).length;return`<li class="taf${t.d<today&&ok<g.length?' late':''}${ed&&TAFED.j===j?' ok':''}"><div><b>${esc(t.t||CIB[t.k])}</b> <span class="hint">· ${esc(jFr(t.d))} · ${esc(t.n||'tous niveaux')} · ${esc(CIB[t.k])}</span>${t.c?`<br>${esc(t.c)}`:''}<br><span class="hint">${ok}/${g.length} élève${g.length>1?'s':''} à jour</span></div><div class="row kt-act" style="gap:4px;flex-wrap:wrap"><button type="button" class="ghost sm" data-kte="${j}" aria-label="Modifier ${esc(t.t||CIB[t.k])}">✏️ Modifier</button><button type="button" class="ghost sm" data-ktp="${j}" aria-label="Dupliquer ${esc(t.t||CIB[t.k])}">⧉ Dupliquer</button><button type="button" class="ghost sm" data-ktd="${j}" aria-label="Retirer ${esc(t.t||CIB[t.k])}">🗑 Retirer</button></div></li>`}).join('')}</ul>`:'<p class="hint">Aucun travail envoyé à cette classe.</p>'}`;
+ if(keep){$('#kt-list').innerHTML=list}
+ else box.innerHTML=`<p class="hint" style="margin-top:0">Visible par les élèves de la classe (sans aucun nom). Leur avancement se calcule tout seul.</p>${cls.length>1?`<label for="kt-c">Classe</label><select id="kt-c" style="width:auto">${cls.map(c=>`<option value="${esc(c.id)}" ${c.id===TAFC?'selected':''}>${esc(c.nom)} (${esc(c.code||'')})</option>`).join('')}</select>`:`<p><b>${esc(kl.nom)}</b></p>`}
+ <div id="kt-list">${list}</div>
  <h4 style="margin:12px 0 4px">${ed?'✏️ Modifier le travail':TAFED?.m==='dup'?'⧉ Copie : choisissez la classe et la date':'Nouveau travail'}</h4>
  <div class="g2"><div><label for="kt-t">Titre</label><input id="kt-t" maxlength="60" placeholder="Ex. Fiche du pôle 1 soumise"></div><div><label for="kt-d">Pour le</label><input type="date" id="kt-d"></div></div>
  <label for="kt-x">Consigne</label><textarea id="kt-x" rows="2" maxlength="240"></textarea>
@@ -1950,24 +1984,44 @@ function renderTaf(){const box=$('#k-taf');if(!box)return;const cls=(KC.classes|
  <details id="kt-att" style="margin-top:12px"><summary>🎯 Attendus par niveau pour cette classe</summary><p class="hint">Cochez ce que chaque niveau doit avoir terminé. Sert au suivi « N/M attendus » et aux boutons Secondes / Premières / Terminales. Repères de l'application par défaut, pas des exigences nationales.</p>
  ${NIV.map(n=>{const A=attOf(TAFC,n);return`<fieldset style="border:1px solid var(--line,#ddd);border-radius:8px;margin:6px 0;padding:6px 10px"><legend><b>${n}</b>${KC.crit[TAFC]?.att?.[n]?'':' <span class="hint">(repères de l\'application)</span>'}</legend><div class="row" style="flex-wrap:wrap;gap:4px 14px">${Object.entries(CIB).map(([k,lb])=>`<label style="font-weight:400;display:flex;gap:4px;align-items:center"><input type="checkbox" data-kta="${n}" value="${k}" ${A.includes(k)?'checked':''}>${esc(lb)}</label>`).join('')}</div></fieldset>`}).join('')}
  <div class="row"><button type="button" class="sm" id="kt-att-ok">Enregistrer les attendus</button>${KC.crit[TAFC]?.att?'<button type="button" class="ghost sm" id="kt-att-def">Revenir aux repères de l\'application</button>':''}</div></details>`;
- if(TAFED){$('#kt-t').value=v.t||'';$('#kt-d').value=v.d||'';$('#kt-x').value=v.c||'';$('#kt-k').value=v.k||'profil';if(v.e)$('#kt-e').value=v.e;$('#kt-n').value=v.n||''}
- const save=async(crit,msg)=>{if(JSON.stringify(crit).length>3900){toast('Trop de travail ou consignes trop longues : retirez-en un');return false}
-  try{const c=await sb();const r=await c.rpc('regler_criteres',{c:TAFC,criteres:crit});if(r.error)throw r.error;KC.crit[TAFC]=crit;renderClass();toast(msg);return true}catch(e){toast(msgErr(e));return false}};
- const send=async(L,msg)=>{const ok=await save({...(KC.crit[TAFC]||{}),taf:L},msg||'Envoyé : les élèves le verront à leur prochaine connexion');if(ok){TAFED=null;renderTaf()}};
+ if(!keep&&(draft?.fields||TAFED)){$('#kt-t').value=v.t||'';$('#kt-d').value=v.d||'';$('#kt-x').value=v.c||'';$('#kt-k').value=v.k||'profil';if(v.e)$('#kt-e').value=v.e;$('#kt-n').value=v.n||''}
+ const current=()=>KC.user?.id===user&&TAFC===cid&&box.tafKey===signature;
+ const remember=()=>{
+  if(!current())return;
+  const [t,d,c,k,e,n]=['t','d','x','k','e','n'].map(x=>$('#kt-'+x).value);
+  tafDraft(key,{mode:TAFED,fields:{t,d,c,k,e,n}});
+ };
+ box.oninput=ev=>{if(ev.target.matches('#kt-t,#kt-d,#kt-x,#kt-k,#kt-e,#kt-n'))remember()};
+ const save=async(crit,msg)=>{if(!current()||tafPending.has(key))return false;
+  if(JSON.stringify(crit).length>3900){toast('Trop de travail ou consignes trop longues : retirez-en un');return false}
+  tafPending.add(key);
+  try{const c=await sb();if(!await classeAJour(c,cid,user)||!current())return false;
+   const r=await c.rpc('regler_criteres',{c:cid,criteres:crit});if(r.error)throw r.error;
+   if(KC.user?.id!==user)return false;
+   KC.crit[cid]=crit;toast(msg);return true
+  }catch(e){toast(msgErr(e));return false}finally{tafPending.delete(key)}};
+ const send=async(L,msg,reset=true)=>{const before=tafDraft(key);const ok=await save({...(KC.crit[TAFC]||{}),taf:L},msg||'Envoyé : les élèves le verront à leur prochaine connexion');if(ok){
+   if(reset&&before===tafDraft(key)){tafDraft(key,null);if(current()){TAFED=null;box.tafKey=null}}
+   renderClass()
+  }};
  const lire=()=>{const d=$('#kt-d').value,k=$('#kt-k').value,t={t:$('#kt-t').value.trim().slice(0,60),c:$('#kt-x').value.trim().slice(0,240),d,k};if(/^p\d$/.test(k))t.e=$('#kt-e').value;if($('#kt-n').value)t.n=$('#kt-n').value;return t};
- if($('#kt-c'))$('#kt-c').onchange=e=>{if(TAFED?.m==='edit')TAFED=null;else if(TAFED)TAFED.v=lire();TAFC=e.target.value;renderTaf()};
+ if($('#kt-c'))$('#kt-c').onchange=e=>{const dest=e.target.value;
+  if(TAFED?.m==='dup'&&!tafDraft(tafKey(user,dest))){
+   remember();tafDraft(tafKey(user,dest),tafDraft(key));tafDraft(key,null)
+  }
+  TAFC=dest;renderTaf()};
  $('#kt-add').onclick=()=>{const t=lire();if(!t.d){toast('Choisissez une date');return}
-  if(ed){const i=l.findIndex((x,j)=>TAFED.id?x.id===TAFED.id:j===TAFED.j);if(i<0){toast('Ce travail n\'existe plus');TAFED=null;renderTaf();return}send(l.map((x,j)=>j===i?{...t,id:x.id||Date.now().toString(36)}:x),'Modification envoyée aux élèves');return}
+  if(ed){const i=l.findIndex((x,j)=>TAFED.id?x.id===TAFED.id:j===TAFED.j);if(i<0||canonCrit(l[i])!==canonCrit(TAFED.v)){toast('Travail modifié ou retiré. Copiez votre texte avant d’annuler.');return}send(l.map((x,j)=>j===i?{...t,id:x.id||Date.now().toString(36)}:x),'Modification envoyée aux élèves');return}
   if(l.length>=15){toast('15 travaux au plus par classe : retirez-en un');return}send([...l,{id:Date.now().toString(36),...t}])};
- if($('#kt-cancel'))$('#kt-cancel').onclick=()=>{TAFED=null;renderTaf()};
- $$('[data-kte]').forEach(b=>b.onclick=()=>{const j=+b.dataset.kte;TAFED={m:'edit',j,id:l[j].id,v:{...l[j]}};renderTaf();$('#kt-t').focus()});
- $$('[data-ktp]').forEach(b=>b.onclick=()=>{const j=+b.dataset.ktp,s=l[j];TAFED={m:'dup',v:{...s,t:(s.t||CIB[s.k]).slice(0,52)+' (copie)',d:''}};renderTaf();$('#kt-d').focus()});
+ if($('#kt-cancel'))$('#kt-cancel').onclick=()=>{tafDraft(key,null);TAFED=null;renderTaf(true)};
+ $$('[data-kte]').forEach(b=>b.onclick=()=>{if(tafDraft(key)&&!confirm('Remplacer le brouillon de cette classe ?'))return;tafDraft(key,null);const j=+b.dataset.kte;TAFED={m:'edit',j,id:l[j].id,v:{...l[j]}};renderTaf(true);remember();$('#kt-t').focus()});
+ $$('[data-ktp]').forEach(b=>b.onclick=()=>{if(tafDraft(key)&&!confirm('Remplacer le brouillon de cette classe ?'))return;tafDraft(key,null);const j=+b.dataset.ktp,s=l[j];TAFED={m:'dup',v:{...s,t:(s.t||CIB[s.k]).slice(0,52)+' (copie)',d:''}};renderTaf(true);remember();$('#kt-d').focus()});
  $$('[data-ktd]').forEach(b=>b.onclick=async()=>{const j=+b.dataset.ktd,t=l[j];
   if(await ask('Retirer ce travail ?',`<p>« <b>${esc(t.t||CIB[t.k])}</b> » (pour le ${esc(jFr(t.d))}) ne sera plus affiché aux élèves de <b>${esc(kl.nom)}</b>.</p><p>Leur dossier, leurs fiches et leurs photos ne sont pas touchés.</p>`,[['','Annuler','ghost'],['ok','Retirer']])!=='ok')return;
-  if(TAFED?.m==='edit')TAFED=null;send(l.filter((_,i)=>i!==j),'Travail retiré')});
+  send(l.filter((_,i)=>i!==j),'Travail retiré',ed&&TAFED?.j===j)});
  $('#kt-att-ok').onclick=()=>{const att={};for(const n of NIV){att[n]=$$(`[data-kta="${n}"]`).filter(x=>x.checked).map(x=>x.value);if(!att[n].length){toast(`Cochez au moins un attendu pour les ${n}s`);return}}
-  save({...(KC.crit[TAFC]||{}),att},'Attendus enregistrés pour cette classe').then(ok=>{if(ok)renderTaf()})};
- if($('#kt-att-def'))$('#kt-att-def').onclick=async()=>{if(await ask('Revenir aux repères ?','<p>Les attendus personnalisés de cette classe seront remplacés par les repères de l\'application. Aucun dossier d\'élève n\'est modifié.</p>',[['','Annuler','ghost'],['ok','Revenir aux repères']])!=='ok')return;const {att,...c}=KC.crit[TAFC]||{};save(c,'Repères de l\'application rétablis').then(ok=>{if(ok)renderTaf()})}}
+  save({...(KC.crit[TAFC]||{}),att},'Attendus enregistrés pour cette classe').then(ok=>{if(ok)renderClass()})};
+ if($('#kt-att-def'))$('#kt-att-def').onclick=async()=>{if(await ask('Revenir aux repères ?','<p>Les attendus personnalisés de cette classe seront remplacés par les repères de l\'application. Aucun dossier d\'élève n\'est modifié.</p>',[['','Annuler','ghost'],['ok','Revenir aux repères']])!=='ok')return;const {att,...c}=KC.crit[TAFC]||{};save(c,'Repères de l\'application rétablis').then(ok=>{if(ok)renderClass()})}}
 /* Lot 1 : devoirs relus à l'ouverture, au retour sur l'application et au plus toutes les 2 minutes */
 const CRIT_MS=120e3;
 async function majCrit(){const cl=S.cloud;if(ROLE!=='el'||!cl?.d||!navigator.onLine||(cl.critAt&&Date.now()-cl.critAt<CRIT_MS))return;
@@ -1996,8 +2050,12 @@ function navNiv(){const nav=$('#nav');if(!nav)return;let b=$('#nav-plus');if(!b)
 const BANK_DEF=['Précise les quantités, les températures ou le nombre de couverts.','Décris davantage CE QUE TU as fait, étape par étape.','Explique pourquoi tu as agi ainsi (règle d\'hygiène, consigne, intérêt du client).','Ajoute une difficulté rencontrée et la solution que tu as trouvée.','Utilise le vocabulaire professionnel et sois capable de l\'expliquer.','Choisis une compétence opérationnelle qui correspond vraiment à ta situation.','Ajoute une photo ou un document en annexe pour prouver ta compétence.','Relis-toi : attention à l\'orthographe et à la ponctuation.','Très bon travail : la situation est précise et bien analysée.','Ton auto-évaluation doit dire ce que tu as appris et ce que tu ferais autrement.'];
 let BANK=BANK_DEF;try{const b=JSON.parse(localStorage.getItem('dossierE22.banque'));if(Array.isArray(b)&&b.length)BANK=b.map(x=>str(x,300)).filter(Boolean)}catch(e){}
 const bankSel=t=>`<select data-bank="${t}" aria-label="Insérer un commentaire type" style="margin:0 0 8px;font-size:14px;min-height:38px"><option value="">+ Insérer un commentaire type…</option>${BANK.map((c,j)=>`<option value="${j}">${esc(c.length>70?c.slice(0,68)+'…':c)}</option>`).join('')}</select>`;
-let tRev=null;
-function saveRev(e){e.rev.majT=Date.now();saveClass();if(!e.cloud||!KC.v2)return;clearTimeout(tRev);tRev=setTimeout(async()=>{try{const c=await sb();const{data}=await c.auth.getSession();await c.from('revues').upsert({dossier_id:e.uid,data:e.rev,par:data.session?.user?.id,maj:new Date().toISOString()})}catch(er){}},2500)}
+const tRev=new Map();
+function saveRev(e){e.rev.majT=Date.now();saveClass();if(!e.cloud||!KC.v2)return;const user=KC.user?.id;
+ clearTimeout(tRev.get(e.uid));tRev.set(e.uid,setTimeout(async()=>{tRev.delete(e.uid);
+ try{const c=await sb();const{data}=await c.auth.getSession();if(!user||data.session?.user?.id!==user)return;
+ const {error}=await c.from('revues').upsert({dossier_id:e.uid,data:e.rev,par:data.session?.user?.id,maj:new Date().toISOString()});if(error)throw error}
+ catch(er){toast('Correction non envoyée. Vérifiez la connexion puis réessayez.') }},2500))}
 /* Photos d'un dossier reçu en ligne : miniatures pour la relecture, taille réelle pour les PDF */
 const KFULL=new Set();const kPend={};
 async function ensurePhotos(e,full){if(!e?.cloud)return 0;const key=e.uid+(full?':f':'');if(kPend[key])return kPend[key];
@@ -2172,7 +2230,7 @@ let sigT=0;function signaler(c,e){if(SCH<4||Date.now()-sigT<600000||!navigator.o
 /* Envoi au plus toutes les 30 secondes pendant la frappe (l'enregistrement sur l'appareil reste immédiat), et tout de suite quand la page est quittée */
 let lastPush=0;
 function schedPush(ms=4000){if(ROLE!=='el'||!S.cloud?.d||S.cloud.conflict)return;clearTimeout(tPush);tPush=setTimeout(push,Math.max(ms,30000-(Date.now()-lastPush)))}
-const pushNow=()=>{if(ROLE==='el'&&S.cloud?.d&&!S.cloud.conflict){clearTimeout(tPush);push()}};
+const pushNow=()=>{if(tSave){clearTimeout(tSave);tSave=null;writeLocal()}if(ROLE==='el'&&S.cloud?.d&&!S.cloud.conflict){clearTimeout(tPush);push()}};
 addEventListener('visibilitychange',()=>{if(document.hidden)pushNow()});addEventListener('pagehide',pushNow);
 /* Enregistrement avec contrôle de version (V2) ; repli sur l'ancienne fonction si la base n'est pas encore migrée */
 async function saveCloud(c,cl,etat){
@@ -2262,6 +2320,10 @@ async function quitter(ev){if(!armCl){armCl=true;ev.target.textContent='Confirme
 function renderCloud(){if(ROLE!=='el')return;const cl=S.cloud,box=$('#cl-box');const i=syncInfo();
  const st=!cl?'':`<span class="${i.s==='ok'?'cl-ok':i.s==='err'||i.s==='conflict'?'cl-ko':''}">${esc(i.t)}</span>${i.d?' <span class="hint">'+esc(i.d)+'</span>':''}`;
  $('#x-cloud').innerHTML=cl?`Ton dossier est envoyé <b>automatiquement</b> à ton professeur (classe ${esc(cl.classe)}). ${st}`:`Rejoins ta classe en ligne dans <a href="#profil">Ma présentation</a> : ton dossier sera envoyé tout seul à ton professeur.`;
+ if(!cl&&$('#cl-code')){
+  const me=$('#cl-me');if(me.value===me.defaultValue)me.defaultValue=me.value=codeOf();
+  return
+ }
  box.innerHTML=cl?`<h3 style="margin-top:0">Ma classe en ligne : ${esc(cl.classe)}</h3>
   <p>${st}</p>
   <p>Ton code secret de récupération : <span class="codebig" id="cl-secret">${!cl.code?'à redemander à ton professeur (« Nouveau code »)':cl.showCode?esc(cl.code):'•••• – ••••••'}</span> <button class="ghost sm" id="cl-show">${cl.showCode?'Masquer':'Afficher'}</button><br><span class="hint">Ce n'est <b>pas</b> ton code élève. Note-le dans ton carnet : il sert seulement à retrouver ton dossier sur un autre appareil (téléphone, ordinateur du lycée). Ne le donne à personne, même pas à ton professeur.</span></p>
@@ -2303,7 +2365,7 @@ async function renderPhotos(){const box=$('#ph-info');if(!box||ROLE!=='el')retur
 
 /* ---------- Ordinateur partagé : fin de séance et inactivité ---------- */
 async function wipeEleve(){if(S.cloud){try{const c=await sb();await c.auth.signOut()}catch(e){}}
- clearTimeout(tSave);clearTimeout(tPush);localStorage.removeItem(KEY);localStorage.removeItem(CVK);CVL={};for(const k of Object.keys(localStorage))if(k.startsWith('dossierE22.auth.el'))localStorage.removeItem(k);
+ clearTimeout(tSave);tSave=null;clearTimeout(tPush);localStorage.removeItem(KEY);localStorage.removeItem(CVK);CVL={};for(const k of Object.keys(localStorage))if(k.startsWith('dossierE22.auth.el'))localStorage.removeItem(k);
  for(const k of Object.keys(IMG))if(!k.startsWith('k:'))await delImg(k);await idb('readwrite',s=>s.clear(),'hist');
  S=fresh();try{sessionStorage.setItem('dossierE22.fin','1')}catch(e){}location.replace(location.pathname+location.search)}
 async function endEleve(){const cl=S.cloud;
@@ -2342,6 +2404,7 @@ async function activer(code){const c=await sb();let r=await c.rpc('utiliser_invi
 function sharedToggle(){return`<label class="okline" style="margin:8px 0 0"><input type="checkbox" id="kc-shared" ${DEV.sharedProf?'checked':''}><span>Ordinateur partagé : effacer les dossiers reçus et la liste des noms à la déconnexion et après 15 minutes d'inactivité.</span></label>`}
 function bindShared(){const b=$('#kc-shared');if(b)b.onchange=()=>{const from=PSTORE();DEV.sharedProf=b.checked;saveDev();const to=PSTORE();if(from!==to){for(const k of [CKEY,NKEY]){const v=from.getItem(k);if(v!=null){try{to.setItem(k,v)}catch(e){}from.removeItem(k)}}}toast(b.checked?'Mode ordinateur partagé activé':'Mode ordinateur partagé désactivé')}}
 async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p class="muted">Connexion à la classe en ligne…</p>';try{await profEtat()}catch(e){box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3><p class="cl-ko">${esc(msgErr(e))}</p><button class="sm" id="kc-retry">Réessayer</button>${sharedToggle()}`;$('#kc-retry').onclick=()=>renderKC(true);bindShared();return}}
+ if(load)renderTaf();
  const out=`<button class="ghost sm" id="kc-out">Se déconnecter</button>`;
  if(!KC.user){const pend=sessionStorage.getItem('dossierE22.invit')||'';box.innerHTML=`<h3 style="margin-top:0">Ma classe en ligne</h3>
   ${INVITE?'<p class="tip" style="margin-top:0"><b>Vous êtes invité(e) à utiliser le dossier E22.</b> Créez votre compte professeur : votre e-mail, un mot de passe de votre choix et le <b>code d\'invitation personnel</b> que votre collègue vous a transmis.</p>':'<p style="margin-top:0">Connectez-vous pour recevoir automatiquement les dossiers de vos élèves et leur renvoyer vos commentaires.</p>'}
@@ -2368,7 +2431,7 @@ async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p 
  const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Ma classe en ligne</h3><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
   ${KC.v2?'':'<p class="tip">La base en ligne n\'est pas encore à jour (version 1) : invitations, partage de classe, historique en ligne et contrôle des conflits seront actifs après la migration.</p>'}
-  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th>Mon rôle</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td>${n(k.id)}</td><td>${esc(ROLEN[k.role]||k.role)}</td><td>${k.role==='responsable'?`<button class="ghost sm" data-klien="${esc(k.code)}">Copier le lien élève</button> ${KC.v2?`<button class="ghost sm" data-kpart="${esc(k.id)}">Partager avec un collègue</button> <button class="ghost sm" data-kmem="${esc(k.id)}">Collègues</button> `:''}<button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button>`:`<button class="ghost sm" data-kquit="${esc(k.id)}">Quitter cette classe partagée</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
+  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th>Mon rôle</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td data-kcount="${esc(k.id)}">${n(k.id)}</td><td>${esc(ROLEN[k.role]||k.role)}</td><td>${k.role==='responsable'?`<button class="ghost sm" data-klien="${esc(k.code)}">Copier le lien élève</button> ${KC.v2?`<button class="ghost sm" data-kpart="${esc(k.id)}">Partager avec un collègue</button> <button class="ghost sm" data-kmem="${esc(k.id)}">Collègues</button> `:''}<button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button>`:`<button class="ghost sm" data-kquit="${esc(k.id)}">Quitter cette classe partagée</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
   <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px" aria-label="Nom de la nouvelle classe"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Actualiser maintenant</button>${KC.v2?'<button class="ghost sm" id="kc-inv">Inviter un professeur</button><button class="ghost sm" id="kc-join">J\'ai un code de partage</button>':''}</div>
   <p class="hint" id="kc-msg">Les dossiers de vos élèves arrivent tout seuls ici (mise à jour automatique chaque minute).</p>${sharedToggle()}`;
  bindShared();$('#kc-out').onclick=()=>logout();$('#k-crit')?.fill?.();
@@ -2412,6 +2475,8 @@ async function wipeProf(){CLASS=[];NOMS={};CK=null;ARCH=[];for(const k of [CKEY,
 async function logout(auto){let wipe=!!DEV.sharedProf;
  if(!auto){const nn=Object.keys(NOMS).length||(cBlob()?1:0);const r=await ask('Se déconnecter',`<label class="okline" for="lo-wipe"><input type="checkbox" id="lo-wipe" ${DEV.sharedProf?'checked':''}><span>Effacer aussi de cet ordinateur les dossiers reçus${nn?' et la liste des noms des élèves':''}.</span></label>${nn?'<p class="hint">La liste des noms n\'existe que sur cet ordinateur : téléchargez-la avant de l\'effacer.</p><button class="ghost sm" type="button" id="lo-noms">Télécharger la sauvegarde chiffrée du carnet</button>':''}`,[['ok','Se déconnecter'],['','Annuler','ghost']],()=>{const b=$('#lo-noms');if(b)b.onclick=()=>cBlob()?backupCarnet():exportNoms()});
   if(r!=='ok')return;wipe=$('#lo-wipe').checked}
+ tafMemory.clear();try{for(const k of Object.keys(sessionStorage))if(k.startsWith('dossierE22.taf.'))sessionStorage.removeItem(k)}catch(e){}
+ for(const timer of tRev.values())clearTimeout(timer);tRev.clear();
  lockC();try{const c=await sb();await c.auth.signOut()}catch(e){}
  if(wipe)await wipeProf();
  Object.assign(KC,{classes:[],prof:false,user:null,crit:{},v2:false});renderKC(true);renderClass();toast(auto?'Déconnexion automatique après inactivité':wipe?'Déconnecté(e) : les données ont été effacées de cet ordinateur':'Déconnecté(e)')}
@@ -2432,7 +2497,8 @@ async function recevoir(force){const manuel=!!force,t0=Date.now();const b=$('#kc
    if(old)Object.assign(old,e);else CLASS.push(e);nb++}
   for(const p of ph.data){const k='k:'+p.dossier_id+':'+p.img_id;if(IMG[k])continue;const x=await c.from('photos').select('data').eq('dossier_id',p.dossier_id).eq('img_id',p.img_id).single();if(!x.error&&await putImg(k,x.data.data))np++}
   const ids=new Set(q.data.map(r=>r.id));const gone=CLASS.filter(x=>x.cloud&&!ids.has(x.uid)).map(x=>x.uid);CLASS=CLASS.filter(x=>!gone.includes(x.uid));
-  CLASS.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));saveClass();renderClass();renderKC();
+  CLASS.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));saveClass();renderClass();
+  $$('[data-kcount]').forEach(td=>td.textContent=CLASS.filter(x=>x.cloud&&x.cl===td.dataset.kcount).length);
   msg(`${nb} dossier${nb>1?'s':''}${chg.length?` (${chg.length} mis à jour)`:''}${np?`, ${np} nouvelle${np>1?'s':''} photo${np>1?'s':''}`:''} — ${hm(Date.now())}.`)}
  catch(e){toast(msgErr(e));msg(msgErr(e))}const b2=$('#kc-get');if(b2)b2.disabled=false}
 

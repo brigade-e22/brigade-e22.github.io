@@ -1,8 +1,8 @@
-/* Brigade E22 · service worker (V2.5-bêta7) · application conçue par Mohamed Idhamou
+/* Brigade E22 · service worker (V2.5-bêta8) · application conçue par Mohamed Idhamou
    - page et icônes : réseau d'abord (mises à jour immédiates), copie locale si hors connexion ;
    - bibliothèques et polices (CDN) : copie locale d'abord ;
    - Supabase (données, photos, connexion) : JAMAIS mis en cache. */
-const V = 'brigade-e22-v2.5-9'; /* construire.py : « test » retiré en production */
+const V = 'brigade-e22-v2.5-10'; /* construire.py : « test » retiré en production */
 const COEUR = ['./', './index.html', './manifest.webmanifest', './icones/icone-192.png', './icones/icone-512.png', './icones/logo.png'];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 // beta2 : bibliothèques PDF gardées dès l'installation (PDF possible en mode avion) ; un échec du CDN ne bloque pas l'installation
