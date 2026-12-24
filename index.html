@@ -12,7 +12,20 @@
 <meta name="apple-mobile-web-app-title" content="Brigade E22">
 <script>/* 2.5-bêta9 : icône installée depuis la page prof (?prof ou ?invite) -> manifeste prof, qui s'ouvre sur ?prof (iPhone : l'icône garde le start_url du manifeste lu à l'installation) */
 if(/[?&](prof|invite)\b/.test(location.search)){document.getElementById('manif').href='manifest-prof.webmanifest';document.querySelector('meta[name="apple-mobile-web-app-title"]').content='E22 Prof'}</script>
-<title>Brigade E22 · Mon dossier E22</title>
+<title>Dossier E22 Bac Pro Cuisine et CSR | Brigade E22</title>
+<meta name="description" content="Application pour préparer le dossier professionnel et l’oral de l’épreuve E22 en bac pro Cuisine ou CSR : fiches bilan guidées, photos, export PDF.">
+<link rel="canonical" href="https://brigade-e22.forge.apps.education.fr/dossier-e22/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Brigade E22">
+<meta property="og:title" content="Dossier E22 Bac Pro Cuisine et CSR | Brigade E22">
+<meta property="og:description" content="Application pour préparer le dossier professionnel et l’oral de l’épreuve E22 en bac pro Cuisine ou CSR : fiches bilan guidées, photos, export PDF.">
+<meta property="og:url" content="https://brigade-e22.forge.apps.education.fr/dossier-e22/">
+<meta property="og:image" content="https://brigade-e22.forge.apps.education.fr/dossier-e22/icones/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brigade E22, dossier professionnel et oral E22, bac pro Cuisine et CSR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Application pour le dossier professionnel E22 des bacs pro Cuisine et CSR (Commercialisation et services en restauration), avec une vue élève et une vue professeur. L'élève choisit ses compétences dans le tableau du référentiel, rédige cinq fiches bilan guidées, ajoute photos et documents, voit son dossier en 12 pages A4 et s'entraîne à l'oral. Le professeur suit sa classe, relit chaque dossier, positionne les critères et renvoie ses commentaires.">
 <style>
 @font-face{font-family:Inter;src:url('icones/polices/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
@@ -828,7 +841,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.20 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.21 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
