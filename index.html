@@ -36,11 +36,9 @@ p{max-width:70ch}
 header{background:var(--head);color:#fff}
 header .band{padding-block:20px 0}
 .top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.top>div:first-child{flex:1 1 420px}
 .top p{margin:0 0 16px;opacity:.9}
 .who{font-size:15px;opacity:.9;margin-bottom:6px}
-.role{display:inline-flex;background:rgba(255,255,255,.15);border-radius:12px;padding:4px;margin-bottom:16px}
-.role button{background:transparent;border:0;color:#fff;min-height:40px;padding:6px 16px;border-radius:9px}
-.role button.on{background:#fff;color:var(--head)}
 .codebig{font:700 1.6rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--wine)}.cl-ok{color:var(--ok);font-weight:600}.cl-ko{color:var(--bad);font-weight:600}
 .bacsw{display:flex;gap:6px;margin:-6px 0 14px;clear:inline-start}.bacsw button{border:2px solid #fff;color:#fff;min-height:40px;padding:6px 14px;border-radius:9px;font-weight:600}.bacsw #b-cui{background:#1f4e8c}.bacsw #b-csr{background:#bd336a}.bacsw button.on{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.55)}.bacsw button.on::before{content:"✓ "}
 .side-top{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
@@ -54,7 +52,7 @@ header .band{padding-block:20px 0}
 #nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
 #nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
 #nav a[aria-current=page]{background:var(--bg);color:light-dark(var(--head),var(--ink));opacity:1}
-body[data-role=prof] .el,body:not([data-role=prof]) .prof,body:not([data-role=prof]) .role{display:none!important}
+body[data-role=prof] .el,body:not([data-role=prof]) .prof{display:none!important}
 body[data-bac=CSR] .only-cui,body:not([data-bac=CSR]) .only-csr{display:none}
 .meter{display:flex;gap:6px;align-items:center;margin-bottom:16px}
 .meter span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;border:2px solid rgba(255,255,255,.55)}
@@ -234,8 +232,9 @@ footer.site a{color:var(--wine);font-weight:600}
 .sl.cov{background:var(--dc);color:#fff;border:0}.sl.cov h1,.sl.cov h2{color:#fff}.sl.cov .k{color:#f2a900}.sl.cov .ft{color:var(--dm)}
 /* ---------- V2 : état de sauvegarde, tableau de bord, accessibilité ---------- */
 .skip{position:absolute;left:-9999px;top:0;background:var(--saf);color:#2a1a00;padding:10px 16px;z-index:50;font-weight:700;border-radius:0 0 10px 0}.skip:focus{left:0}
-.toolsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin-bottom:8px}
-.toolsbar button{min-height:36px;padding:4px 10px;font-size:14px;background:rgba(0,0,0,.14);border-color:rgba(255,255,255,.55);color:#fff}
+.toolsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;order:1;flex-basis:100%;margin-bottom:14px}
+.toolsbar button{min-height:44px;padding:4px 14px;font-size:14px;background:rgba(0,0,0,.14);border-color:rgba(255,255,255,.55);color:#fff}
+.toolsbar .go{background:#fff;border-color:#fff;color:var(--head)}
 .sync{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);color:#1c1416;border-radius:20px;padding:4px 12px;font-size:14px;font-weight:600;min-height:32px;border:0;cursor:pointer}
 .sync[data-s=err]{background:#fde2e0;color:#8a1c14}.sync[data-s=conflict]{background:#fff3cd;color:#5c3d00}
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0 0 18px}
@@ -291,7 +290,7 @@ section[data-v].on:not([data-v=export]){animation:paraitre .18s ease-out}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}button:active,a.btn:active{scale:none}}
 @page{size:A4;margin:0}
 @media print{header,footer,.noprint,.toast,.side,#stage{display:none!important}section[data-v]:not(.on){display:none!important}.band{padding:0!important}.two{display:block}.doc{display:block;padding:0}.a4{width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none;outline:0!important;page-break-after:always;break-after:page}}
-@media(max-width:600px){#nav{scroll-padding-inline-end:120px}.parcours li{flex:1 0 66px}.parcours button{width:44px;height:44px;min-height:44px;border-width:2px;font-size:13px}.parcours li:not(:last-child)::after{top:21px;left:calc(50% + 22px);right:calc(-50% + 22px)}.parcours small{font-size:12px;overflow-wrap:anywhere}.hlogo{width:46px;height:46px;border-radius:10px;margin:0 10px 0 0;padding:2px}header .top p,header .who{display:none}header h1{font-size:22px;margin:4px 0}.taf{flex-wrap:wrap}.taf>button{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:4px}.stack td{grid-column:1/-1}.stack td.st{grid-column:auto;padding:4px 0;text-align:center;font-size:20px}.stack .pst{width:100%}.stack .pst small{max-width:100%;font-size:11px;white-space:normal;overflow-wrap:break-word;hyphens:auto}.stack td.st::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:12px;font-weight:600;text-align:center}#nav .navplus{position:sticky;inset-inline-end:0;background:var(--head);border-style:solid;box-shadow:-14px 0 12px -4px var(--head)}}
+@media(max-width:600px){#nav{scroll-padding-inline-end:120px}.parcours li{flex:1 0 66px}.parcours button{width:44px;height:44px;min-height:44px;border-width:2px;font-size:13px}.parcours li:not(:last-child)::after{top:21px;left:calc(50% + 22px);right:calc(-50% + 22px)}.parcours small{font-size:12px;overflow-wrap:anywhere}.hlogo{width:46px;height:46px;border-radius:10px;margin:0 10px 0 0;padding:2px}header .band{padding-top:12px}header .top{gap:12px;align-items:stretch;flex-direction:column}header .top>div:first-child{flex:none}header .top p,header .who{display:none}header h1{text-wrap:balance;font-size:22px;margin:0;min-height:46px;display:flex;align-items:center}.toolsbar{display:grid;grid-template-columns:1fr 1fr;order:0;flex-basis:auto;margin:0}.toolsbar button{padding-inline:6px}.toolsbar .sync,.toolsbar #mask-top{grid-column:1/-1;justify-content:center}.side-top{align-items:stretch;gap:12px}.bacsw{margin:0}.bacsw button{flex:1;min-height:44px}.taf{flex-wrap:wrap}.taf>button{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:4px}.stack td{grid-column:1/-1}.stack td.st{grid-column:auto;padding:4px 0;text-align:center;font-size:20px}.stack .pst{width:100%}.stack .pst small{max-width:100%;font-size:11px;white-space:normal;overflow-wrap:break-word;hyphens:auto}.stack td.st::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:12px;font-weight:600;text-align:center}#nav .navplus{position:sticky;inset-inline-end:0;background:var(--head);border-style:solid;box-shadow:-14px 0 12px -4px var(--head)}}
 body.libre .aide{display:none!important}
 .pst{background:none;border:0;padding:2px;min-height:40px;font-size:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:inherit}.pst small{font-size:12px;line-height:1.15;max-width:76px}
 body.masque #mask-top,body.masque #mask-btn{background:var(--bad);color:#fff}
@@ -354,14 +353,6 @@ body:has(#entry[open]){overflow:hidden}
 <a class="skip" href="#main">Aller au contenu</a>
 <header>
  <div class="band"><div class="wrap">
-  <div class="toolsbar noprint" role="group" aria-label="Affichage et séance">
-   <button type="button" class="sync el" id="sync" data-s="local" aria-live="polite" title="État de la sauvegarde">🟠 Enregistré sur cet appareil</button>
-   <button type="button" id="a-home" title="Revenir à la page d’accueil : élève ou professeur">Changer d’espace</button>
-   <button type="button" id="a-txt" title="Agrandir le texte" aria-label="Taille du texte">A+</button>
-   <button type="button" id="a-dys" aria-pressed="false" title="Police plus lisible (troubles DYS)">Lecture facile</button>
-   <button type="button" id="a-end" title="Fermer ma séance sur cet appareil">Terminer ma séance</button>
-   <button type="button" class="prof" id="mask-top" title="Masquer instantanément les noms (vidéoprojection)">🙈 Noms</button>
-  </div>
   <div class="top">
    <div>
     <img class="hlogo" src="icones/logo-entete.png" alt="Brigade E22" width="72" height="72">
@@ -371,8 +362,15 @@ body:has(#entry[open]){overflow:hidden}
     <p class="el">Choisissez vos compétences, racontez vos situations de stage, ajoutez vos photos, puis entraînez-vous à l'oral.</p>
     <p class="prof">Suivez l'avancée de chaque élève, relisez son dossier page par page et renvoyez-lui vos commentaires.</p>
    </div>
+   <div class="toolsbar noprint" role="group" aria-label="Affichage et séance">
+    <button type="button" class="sync el" id="sync" data-s="local" aria-live="polite" title="État de la sauvegarde">🟠 Enregistré sur cet appareil</button>
+    <button type="button" class="go" id="a-home"><span class="el">Espace professeur</span><span class="prof">Espace élève</span></button>
+    <button type="button" id="a-end" title="Fermer ma séance sur cet appareil">Terminer ma séance</button>
+    <button type="button" id="a-txt">Agrandir le texte</button>
+    <button type="button" id="a-dys" aria-pressed="false" title="Lettres et lignes plus espacées, utile aux personnes dys">Police plus lisible</button>
+    <button type="button" class="prof" id="mask-top" title="Masquer instantanément les noms (vidéoprojection)">Masquer les noms</button>
+   </div>
    <div class="side-top">
-    <div class="role" role="group" aria-label="Je suis"><button id="r-el" type="button">Je suis élève</button><button id="r-prof" type="button">Je suis professeur</button></div>
     <div class="bacsw el" role="group" aria-label="Mon bac pro"><button id="b-cui" type="button" aria-pressed="false">Cuisine</button><button id="b-csr" type="button" aria-pressed="false">Salle · CSR</button></div>
     <div class="meter el" id="meter" aria-label="Avancement des fiches"></div>
    </div>
@@ -787,7 +785,7 @@ body:has(#entry[open]){overflow:hidden}
 <footer class="site"><div class="wrap"><span><b>Brigade E22</b> · application conçue par <b>Mohamed Idhamou</b> · Dossier professionnel E22, Bac Pro Cuisine et CSR · <span id="app-ver"></span></span><span><button type="button" class="ghost sm" id="pwa-inst">📲 Installer l'application</button> <a href="#confidentialite">Confidentialité et autorisations</a></span></div></footer>
 
 <div class="modal" id="m-rgpd" role="dialog" aria-modal="true" aria-labelledby="m-t"><div>
- <button id="entry-back" type="button" class="ghost" hidden>Retour au choix du profil</button>
+ <button id="entry-back" type="button" class="ghost">Retour : élève ou professeur</button>
  <h2 id="m-t">Bienvenue</h2>
  <div class="choix4" id="m-choix">
   <button type="button" data-ch="new">🆕 Nouvel élève</button>
@@ -828,7 +826,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.17 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.18 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
@@ -3475,8 +3473,8 @@ function renderSimHist(){const box=$('#sim-hist');if(!box)return;const h=S.oral|
  $$('[data-shd]').forEach(b=>b.onclick=()=>{S.oral.splice(+b.dataset.shd,1);save();renderSimHist()})}
 
 /* ---------- Accessibilité et fin de séance ---------- */
-const TXTL=['A+','A++','A'];
-function renderA11y(){$('#a-txt').textContent=TXTL[DEV.txt||0];$('#a-txt').setAttribute('aria-label','Taille du texte : '+['normale','grande','très grande'][DEV.txt||0]+'. Cliquer pour changer.');$('#a-dys').setAttribute('aria-pressed',!!DEV.dys);$('#a-dys').textContent=DEV.dys?'✓ Lecture facile':'Lecture facile';$('#a-end').textContent=ROLE==='prof'?'Se déconnecter':'Terminer ma séance'}
+const TXTL=['Agrandir le texte','Agrandir encore','Texte normal'];
+function renderA11y(){$('#a-txt').textContent=TXTL[DEV.txt||0];$('#a-txt').setAttribute('aria-label','Taille du texte : '+['normale','grande','très grande'][DEV.txt||0]+'. '+TXTL[DEV.txt||0]);$('#a-dys').setAttribute('aria-pressed',!!DEV.dys);$('#a-dys').textContent=DEV.dys?'✓ Police plus lisible':'Police plus lisible';$('#a-end').textContent=ROLE==='prof'?'Se déconnecter':'Terminer ma séance'}
 $('#a-txt').onclick=()=>{DEV.txt=((DEV.txt||0)+1)%3;document.documentElement.dataset.txt=DEV.txt;saveDev();renderA11y()};
 $('#a-dys').onclick=()=>{DEV.dys=!DEV.dys;document.documentElement.dataset.dys=DEV.dys?1:0;saveDev();renderA11y()};
 $('#a-end').onclick=()=>{if(ROLE==='prof'){if(KC.user)logout();else toast('Vous n\'êtes pas connecté(e)')}else endEleve()};
@@ -3499,34 +3497,33 @@ function hasSavedSession(role){
 /* Un favori ou l'historique peut garder #profil ou #accueil : l'arrivée passe quand même par l'accueil. Seule une actualisation reste sur la page en cours. */
 const arrivee=(performance.getEntriesByType('navigation')[0]?.type||'navigate')==='navigate';
 const commonEntry=!location.search&&(!location.hash||arrivee&&location.hash!=='#confidentialite');
-const entry=$('#entry'),resumeV=DEV.lastV;let entryInApp=false;
+const entry=$('#entry'),resumeV=DEV.lastV;
 const knownStudent=()=>!!(S.consent||S.cloud||hasContent(S)||hasSavedSession('el'));
-function openEntry(inApp){entryInApp=inApp;
+function openEntry(){
  $('#entry-student-hint').textContent=knownStudent()?'Continuer le travail de cet appareil':'Avec le code de ma classe ou mon code secret';
  $('#entry-prof-hint').textContent=hasSavedSession('prof')?'Ouvrir mon espace, déjà connecté':'Avec mon e-mail et mon mot de passe';
  entry.showModal();entry.scrollTop=0}
-entry.oncancel=e=>{if(!entryInApp)e.preventDefault()};
-$('#a-home').onclick=()=>openEntry(true);
+entry.oncancel=e=>e.preventDefault();
+// Passage direct d'un espace à l'autre, par les mêmes chemins que la page d'accueil
+$('#a-home').onclick=()=>$(ROLE==='prof'?'#entry-student':'#entry-prof').click();
 $('#entry-prof').onclick=e=>{if(ROLE==='prof'){e.preventDefault();entry.close()}};
 $('#entry-student').onclick=()=>{entry.close();
  if(ROLE==='prof')setRole('el');
- else if(!entryInApp&&S.consent){const h=location.hash.slice(1),v=EV.includes(h)?h:EV.includes(resumeV)?resumeV:'accueil';if(h===v)route();else location.hash=v;if(v!=='accueil')toast('Reprise là où vous vous étiez arrêté(e)')}
- if(!S.consent){$('#entry-back').hidden=false;showInfo()}};
+ else if(S.consent){const h=location.hash.slice(1),v=EV.includes(h)?h:EV.includes(resumeV)?resumeV:'accueil';if(h===v)route();else location.hash=v;if(v!=='accueil')toast('Reprise là où vous vous étiez arrêté(e)')}
+ if(!S.consent)showInfo()};
 
 const PROF_URL=/[?&](prof|invite)\b/.test(location.search);let ROLE=PROF_URL?'prof':'el';try{localStorage.removeItem(RKEY)}catch(e){}
-function setRole(r){if(r!==ROLE)clearAnnouncements();ROLE=r;document.body.dataset.role=r;renderA11y();renderSync();$('#r-el').classList.toggle('on',r==='el');$('#r-prof').classList.toggle('on',r==='prof');head();
+function setRole(r){if(r!==ROLE)clearAnnouncements();ROLE=r;document.body.dataset.role=r;renderA11y();renderSync();head();
  const v=location.hash.slice(1);if((r==='prof')!==PV.includes(v))location.hash=r==='prof'?'classe':(CODE_URL&&!S.cloud?'profil':'accueil');else route()}
-$('#r-el').onclick=()=>setRole('el');
 $('#entry-back').onclick=()=>{
- $('#entry-back').hidden=true;
  $('#m-rgpd').classList.remove('on');
- openEntry(false)
+ openEntry()
 };
 async function setBac(b){if(BAC===b)return;const L=x=>x==='CSR'?'Salle · CSR':'Cuisine';
  /* beta2 : confirmation et copie dans l'historique avant changement de bac (rien n'est effacé) */
  if(ROLE==='el'&&hasContent(S)){if(await ask('Changer de bac pro ?',`<p>Votre dossier passe de <b>${L(BAC)}</b> à <b>${L(b)}</b>.</p><p>Vos textes, photos et fiches sont <b>conservés</b>. Une copie complète est aussi enregistrée dans votre historique pour revenir en arrière si besoin.</p><p class="hint">Vérifiez ensuite la compétence choisie dans chaque fiche : les référentiels Cuisine et CSR sont différents.</p>`,[['ok','Oui, changer de bac'],['','Annuler','ghost']])!=='ok')return;await histAdd('Avant passage en '+L(b))}
  S.p.bac=b;save();bind();head();route();toast(b==='CSR'?'Dossier Salle · CSR':'Dossier Cuisine')}
-$('#b-cui').onclick=()=>setBac('Cuisine');$('#b-csr').onclick=()=>setBac('CSR');$('#r-prof').onclick=()=>setRole('prof');
+$('#b-cui').onclick=()=>setBac('Cuisine');$('#b-csr').onclick=()=>setBac('CSR');
 const EV=['accueil','profil','entreprises','journal','competences','fiches','conclusion','export','oral','confidentialite'],PV=['classe','corriger','guide','admin','confidentialite'];
 /* Fenêtre d'accueil au premier lancement (élève) */
 const showInfo=()=>{if(ROLE!=='el')return;$('#m-bac').value=BAC;$('#m-shared').checked=!!DEV.shared;$('#m-cont').hidden=!hasContent(S);$('#m-new').hidden=hasContent(S);$('#m-rgpd').classList.add('on');$('#m-choix button:not([hidden])').focus()};
@@ -3568,7 +3565,7 @@ async function registerApp(){
   const watch=()=>{reg.installing?.addEventListener('statechange',status);status()};
   reg.addEventListener('updatefound',watch);watch();
   // Nouvelle version prête pendant que l'accueil est affiché : on la montre tout de suite. Jamais pendant un travail.
-  navigator.serviceWorker.addEventListener('controllerchange',async()=>{const libre=()=>entry.open&&!entryInApp;if(!libre())return;
+  navigator.serviceWorker.addEventListener('controllerchange',async()=>{const libre=()=>entry.open;if(!libre())return;
    const v=await fetch('VERSION.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');
    if(libre()&&/^\d+\.\d+-bêta/.test(v)&&!v.startsWith(APP_VERSION))location.replace(location.pathname)});
   navigator.serviceWorker.ready.then(status);
@@ -3591,13 +3588,13 @@ $('#pwa-inst').onclick=async()=>{
  <p style="text-align:center">${ENV==='production'?'<img src="icones/qr-eleves.png" alt="QR code de l’application" style="width:180px;max-width:60%"><br>':''}<span class="hint">${esc(location.origin+location.pathname)}</span></p>`,[['','Fermer']])
 };
 addEventListener('hashchange',()=>{if(entry.open)entry.close();route();scrollTo(0,0)});
-document.body.dataset.role=ROLE;$('#r-el').classList.toggle('on',ROLE==='el');$('#r-prof').classList.toggle('on',ROLE==='prof');
+document.body.dataset.role=ROLE;
 {
 if(!commonEntry&&ROLE==='el'&&!location.hash&&EV.includes(DEV.lastV)&&DEV.lastV!=='accueil'){history.replaceState(null,'','#'+DEV.lastV);setTimeout(()=>toast('Reprise là où vous vous étiez arrêté(e)'),400)}
 document.body.classList.toggle('libre',!!DEV.libre);
 all();tDraw();
 if(commonEntry){
- openEntry(false);
+ openEntry();
 }else if(ROLE==='el'&&!S.consent&&location.hash!=='#confidentialite')showInfo();
 try{if(sessionStorage.getItem('dossierE22.fin')){sessionStorage.removeItem('dossierE22.fin');setTimeout(()=>toast('Séance terminée : cet appareil a été effacé'),300)}}catch(e){}
 if(ROLE==='el'&&hasContent(S))histAdd('Ouverture de l\'application').catch(()=>{});
