@@ -277,13 +277,18 @@ body.libre .aide{display:none!important}
 body.masque #mask-top,body.masque #mask-btn{background:var(--bad);color:#fff}
 .chip{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--panel);font-size:.9em}.chip.ok{background:#dff3e3;color:#1d5b2c}
 
-#entry{width:min(440px,94vw);max-height:94dvh;padding:clamp(16px,5vw,32px);border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);text-align:center;overscroll-behavior:contain}
+#entry{width:min(620px,94vw);max-height:94dvh;padding:clamp(16px,5vw,32px);border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);text-align:center;overscroll-behavior:contain}
 #entry::backdrop{background:var(--panel)}
 body:has(#entry[open]){overflow:hidden}
 #entry img{background:white;border-radius:16px;padding:4px}
 #entry h1{font-size:1.75rem;color:var(--wine);margin:8px 0}
 #entry p{margin:0 0 18px;color:var(--mute);line-height:1.5}
-#entry .btn{display:grid;place-items:center;width:100%;min-height:54px;font-size:1rem;text-decoration:none;margin:10px 0}
+#entry h1:focus{outline:none}
+#entry h2{font-size:1.15rem;margin:20px 0 10px;color:var(--ink)}
+#entry ul{margin:0;padding:12px 16px 12px 34px;text-align:left;line-height:1.5;background:var(--panel);border-radius:12px}
+#entry .who2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+#entry .btn{display:grid;place-items:center;align-content:center;gap:4px;width:100%;min-height:76px;font-size:1.1rem;text-decoration:none;margin:0}
+#entry .btn small{font-size:.875rem;font-weight:400;line-height:1.35}
 #entry details{text-align:left}
 #entry details:first-of-type{margin-top:22px}
 #entry summary:after{transition:none}
@@ -302,10 +307,17 @@ body:has(#entry[open]){overflow:hidden}
 <body>
 <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-intro">
  <img src="icones/logo-entete.png" alt="" width="80" height="80">
- <h1 id="entry-title">Brigade E22</h1>
- <p id="entry-intro">Préparer le dossier professionnel et l’oral E22 en bac pro Cuisine ou Service.</p>
- <button class="btn" type="button" id="entry-student" autofocus>Je suis élève</button>
- <a class="btn ghost" href="?prof">Je suis professeur</a>
+ <h1 id="entry-title" tabindex="-1" autofocus>Bienvenue sur Brigade E22</h1>
+ <p id="entry-intro">L’application pour préparer le dossier professionnel et l’oral de l’épreuve E22, en bac pro Cuisine ou Service (CSR).</p>
+ <ul>
+  <li><b>L’élève</b> raconte ses situations de stage, ajoute ses photos, prépare son dossier en PDF et s’entraîne à l’oral.</li>
+  <li><b>Le professeur</b> suit sa classe, relit les dossiers et envoie ses commentaires.</li>
+ </ul>
+ <h2>Qui êtes-vous ?</h2>
+ <div class="who2">
+  <button class="btn" type="button" id="entry-student">Je suis élève<small id="entry-student-hint">Avec le code de ma classe ou mon code secret</small></button>
+  <a class="btn ghost" id="entry-prof" href="?prof">Je suis professeur<small id="entry-prof-hint">Avec mon e-mail et mon mot de passe</small></a>
+ </div>
  <details><summary>Aide à la connexion</summary>
  <p><b>Élève</b> — Choisissez « Je suis élève », puis « Retrouver mon dossier ». Si vous avez perdu votre code secret, demandez un nouveau code à votre professeur.</p>
  <p><b>Professeur</b> — Utilisez votre e-mail et votre mot de passe. Pour une première inscription avec invitation, ouvrez le lien reçu.</p></details>
@@ -320,6 +332,7 @@ body:has(#entry[open]){overflow:hidden}
  <div class="band"><div class="wrap">
   <div class="toolsbar noprint" role="group" aria-label="Affichage et séance">
    <button type="button" class="sync el" id="sync" data-s="local" aria-live="polite" title="État de la sauvegarde">🟠 Enregistré sur cet appareil</button>
+   <button type="button" id="a-home" title="Revenir à la page d’accueil : élève ou professeur">Changer d’espace</button>
    <button type="button" id="a-txt" title="Agrandir le texte" aria-label="Taille du texte">A+</button>
    <button type="button" id="a-dys" aria-pressed="false" title="Police plus lisible (troubles DYS)">Lecture facile</button>
    <button type="button" id="a-end" title="Fermer ma séance sur cet appareil">Terminer ma séance</button>
@@ -667,7 +680,7 @@ body:has(#entry[open]){overflow:hidden}
 <section data-v="guide" class="band"><div class="wrap">
  <h2>Guide du professeur</h2>
  <div class="steps">
-  <div><b>1. Partager</b>Diffusez le lien brigade-e22.forge.apps.education.fr/dossier-e22 (ENT, QR code). Les élèves choisissent « Je suis élève ». Pour vous, ouvrez le lien professeur : brigade-e22.forge.apps.education.fr/dossier-e22/?prof. Un nouveau collègue a besoin d'un <b>code d'invitation personnel</b> (valable 14 jours, une seule fois), créé par un professeur déjà inscrit. Créez la classe et écrivez son code au tableau : chaque élève l'entre dans Ma présentation.</div>
+  <div><b>1. Partager</b>Un seul lien pour tous : brigade-e22.forge.apps.education.fr/dossier-e22 (ENT, QR code). Sur la page d'accueil, les élèves choisissent « Je suis élève » et les professeurs « Je suis professeur ». Un nouveau collègue a besoin d'un <b>code d'invitation personnel</b> (valable 14 jours, une seule fois), créé par un professeur déjà inscrit. Créez la classe et écrivez son code au tableau : chaque élève l'entre dans Ma présentation.</div>
   <div><b>2. Faire travailler</b>En PFMP : carte d'identité et journal. En classe : rédaction des fiches, photos, vérification automatique.</div>
   <div><b>3. Relire</b>Les dossiers arrivent tout seuls dans Suivi de classe (mise à jour chaque minute). Cliquez sur « Relire », puis relisez page par page et positionnez les critères.</div>
   <div><b>4. Renvoyer</b>Cliquez sur « Envoyer mon retour à l'élève » : l'élève voit un bandeau « Votre professeur vous a répondu » en haut de son application, puis vos commentaires dans « Mon dossier » et sur chaque fiche.</div>
@@ -790,7 +803,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.14 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.15 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
@@ -2845,7 +2858,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.key!=='Escape')retur
  const L=[...d.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length),first=L[0],last=L[L.length-1];
  if(!first)return e.preventDefault();
  if(!inside||document.activeElement===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus()}});
-function ask(title,html,btns,onOpen){return new Promise(res=>{if(askRes)askRes(null);askRes=res;const m=$('#m-dlg');$('#m-dlg-t').textContent=title;$('#m-dlg-b').innerHTML=html;
+/* Un message attend le choix fait sur la page d'accueil : il resterait sinon caché derrière elle. */
+async function ask(title,html,btns,onOpen){const e=$('#entry');if(e.open)await new Promise(r=>e.addEventListener('close',r,{once:true}));return new Promise(res=>{if(askRes)askRes(null);askRes=res;const m=$('#m-dlg');$('#m-dlg-t').textContent=title;$('#m-dlg-b').innerHTML=html;
  $('#m-dlg-a').innerHTML=btns.map(([v,l,c])=>`<button type="button" class="${c||''}" data-v="${esc(v)}">${esc(l)}</button>`).join('');
  const prev=document.activeElement;const done=v=>{m.classList.remove('on');askRes=null;res(v);try{prev?.focus?.()}catch(e){}};
  $$('#m-dlg-a [data-v]').forEach(b=>b.onclick=()=>done(b.dataset.v));m.onkeydown=e=>{if(e.key==='Escape')done('')};m.classList.add('on');onOpen?.();$('#m-dlg-a button')?.focus()})}
@@ -3181,14 +3195,14 @@ async function renderKC(load){const box=$('#kc-box');if(load){box.innerHTML='<p 
  const n=id=>CLASS.filter(x=>x.cloud&&x.cl===id).length;
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h2 class="h3" style="margin:0">Ma classe en ligne</h2><span class="hint">${esc(KC.user.email||'')} · ${out}</span></div>
   ${KC.v2?'':'<p class="tip">La base en ligne n\'est pas encore à jour (version 1) : invitations, partage de classe, historique en ligne et contrôle des conflits seront actifs après la migration.</p>'}
-  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th>Mon rôle</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td data-kcount="${esc(k.id)}">${n(k.id)}</td><td>${esc(ROLEN[k.role]||k.role)}</td><td>${k.role==='responsable'?`<button class="ghost sm" data-klien="${esc(k.code)}">Copier le lien élève</button> ${KC.v2?`<button class="ghost sm" data-kpart="${esc(k.id)}">Partager avec un collègue</button> <button class="ghost sm" data-kmem="${esc(k.id)}">Collègues</button> `:''}<button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button>`:`<button class="ghost sm" data-kquit="${esc(k.id)}">Quitter cette classe partagée</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
+  ${KC.classes.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Classe</th><th>Code à donner aux élèves</th><th>Élèves</th><th>Mon rôle</th><th></th></tr></thead><tbody>${KC.classes.map(k=>`<tr><td><b>${esc(k.nom)}</b></td><td><span class="codebig">${esc(k.code)}</span></td><td data-kcount="${esc(k.id)}">${n(k.id)}</td><td>${esc(ROLEN[k.role]||k.role)}</td><td>${k.role==='responsable'?`<button class="ghost sm" data-klien="${esc(k.code)}">Copier le lien et le code</button> ${KC.v2?`<button class="ghost sm" data-kpart="${esc(k.id)}">Partager avec un collègue</button> <button class="ghost sm" data-kmem="${esc(k.id)}">Collègues</button> `:''}<button class="ghost sm" data-kdel="${esc(k.id)}">Supprimer la classe</button>`:`<button class="ghost sm" data-kquit="${esc(k.id)}">Quitter cette classe partagée</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p>Créez votre première classe : l\'application vous donne un code à écrire au tableau.</p>'}
   <div class="row" style="margin-top:12px"><input id="kc-nom" placeholder="Nom de la classe, ex. 1re Cuisine A" style="max-width:300px" aria-label="Nom de la nouvelle classe"><button class="sm" id="kc-new">Créer la classe</button><button id="kc-get">Actualiser maintenant</button>${KC.v2?'<button class="ghost sm" id="kc-inv">Inviter un professeur</button><button class="ghost sm" id="kc-join">J\'ai un code de partage</button>':''}</div>
   <p class="hint" id="kc-msg">Les dossiers de vos élèves arrivent tout seuls ici (mise à jour automatique chaque minute).</p>${sharedToggle()}`;
  bindShared();$('#kc-out').onclick=()=>logout();$('#k-crit')?.fill?.();
  if(load&&KC.classes.length)setTimeout(()=>{if($('#kc-get')&&!$('#kc-get').disabled)recevoir()},50);
  if(!KC.tick)KC.tick=setInterval(()=>{if(!document.hidden&&KC.prof&&KC.classes.length&&$('#kc-get')&&!$('#kc-get').disabled)recevoir()},60000);
  $('#kc-new').onclick=async()=>{const nom=$('#kc-nom').value.trim();if(!nom){toast('Donnez un nom à la classe');return}try{const c=await sb();const x=await c.rpc('creer_classe',{nom});if(x.error)throw x.error;toast('Classe créée : code '+x.data[0].code);renderKC(true)}catch(e){toast(msgErr(e))}};
- $('#kc-get').onclick=recevoir;$$('[data-klien]').forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+'?classe='+b.dataset.klien;const done=()=>toast('Lien élève copié : les élèves n\'auront plus qu\'à écrire leur code élève');(navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt('Lien pour les élèves de cette classe :',u)):prompt('Lien pour les élèves de cette classe :',u))});
+ $('#kc-get').onclick=recevoir;$$('[data-klien]').forEach(b=>b.onclick=()=>{const u=location.origin+location.pathname+' · code de la classe : '+b.dataset.klien;const done=()=>toast('Lien et code copiés : les élèves choisissent « Je suis élève », puis écrivent le code de la classe');(navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt('Lien et code à donner aux élèves :',u)):prompt('Lien et code à donner aux élèves :',u))});
  if($('#kc-inv'))$('#kc-inv').onclick=inviterProf;
  if($('#kc-join'))$('#kc-join').onclick=async()=>{const r=await ask('Rejoindre une classe partagée','<p>Entrez le code de partage reçu du professeur responsable de la classe.</p><label for="kj-c">Code de partage</label><input id="kj-c" autocomplete="off" style="text-transform:uppercase;max-width:260px">',[['ok','Rejoindre'],['','Annuler','ghost']],()=>$('#kj-c').focus());if(r!=='ok')return;
   try{const x=await activer($('#kj-c').value.trim());if(x==='membre'){toast('Classe partagée ajoutée');renderKC(true)}else if(x==='deja')toast('Ce code n\'est pas un code de partage de classe');else toast('Code incorrect, expiré ou déjà utilisé')}catch(e){toast(msgErr(e))}};
@@ -3445,11 +3459,21 @@ if(ENV!=='production'||ENV_BLOQUE){const d=document.createElement('div');d.id='e
 function hasSavedSession(role){
  try{return !!JSON.parse(localStorage.getItem('dossierE22.auth.'+role))?.user?.id}catch{return false}
 }
-const commonEntry=!location.search&&!location.hash&&!installee()&&!S.consent&&!S.cloud&&!hasContent(S)&&!hasSavedSession('el');
-const resumeTeacher=commonEntry&&hasSavedSession('prof');
-const entry=$('#entry');
-entry.oncancel=e=>e.preventDefault();
-$('#entry-student').onclick=()=>{entry.close();$('#entry-back').hidden=false;$('#r-el').click();showInfo()};
+/* La page d'accueil s'ouvre à chaque arrivée par le lien principal, même si l'appareil a déjà servi. Les liens directs (?prof, ?classe, #section) la passent. */
+const commonEntry=!location.search&&!location.hash;
+const entry=$('#entry'),resumeV=DEV.lastV;let entryInApp=false;
+const knownStudent=()=>!!(S.consent||S.cloud||hasContent(S)||hasSavedSession('el'));
+function openEntry(inApp){entryInApp=inApp;
+ $('#entry-student-hint').textContent=knownStudent()?'Continuer le travail de cet appareil':'Avec le code de ma classe ou mon code secret';
+ $('#entry-prof-hint').textContent=hasSavedSession('prof')?'Ouvrir mon espace, déjà connecté':'Avec mon e-mail et mon mot de passe';
+ entry.showModal();entry.scrollTop=0}
+entry.oncancel=e=>{if(!entryInApp)e.preventDefault()};
+$('#a-home').onclick=()=>openEntry(true);
+$('#entry-prof').onclick=e=>{if(ROLE==='prof'){e.preventDefault();entry.close()}};
+$('#entry-student').onclick=()=>{entry.close();
+ if(ROLE==='prof')setRole('el');
+ else if(!entryInApp&&S.consent){const v=EV.includes(resumeV)?resumeV:'accueil';location.hash=v;if(v!=='accueil')toast('Reprise là où vous vous étiez arrêté(e)')}
+ if(!S.consent){$('#entry-back').hidden=false;showInfo()}};
 
 const PROF_URL=/[?&](prof|invite)\b/.test(location.search);let ROLE=PROF_URL?'prof':'el';try{localStorage.removeItem(RKEY)}catch(e){}
 function setRole(r){if(r!==ROLE)clearAnnouncements();ROLE=r;document.body.dataset.role=r;renderA11y();renderSync();$('#r-el').classList.toggle('on',r==='el');$('#r-prof').classList.toggle('on',r==='prof');head();
@@ -3458,7 +3482,7 @@ $('#r-el').onclick=()=>setRole('el');
 $('#entry-back').onclick=()=>{
  $('#entry-back').hidden=true;
  $('#m-rgpd').classList.remove('on');
- entry.showModal()
+ openEntry(false)
 };
 async function setBac(b){if(BAC===b)return;const L=x=>x==='CSR'?'Salle · CSR':'Cuisine';
  /* beta2 : confirmation et copie dans l'historique avant changement de bac (rien n'est effacé) */
@@ -3514,7 +3538,7 @@ $('#pwa-inst').onclick=async()=>{
  const prof=ROLE==='prof',role=prof?'professeur':'élève',link=location.origin+location.pathname+(prof?'?prof':'');
  if(installee())return toast('Application déjà ouverte en mode autonome. '+offlineStatus);
  if(location.origin+location.pathname+location.search!==link||prof!==PROF_URL){
-  await ask('Installer l’espace '+role,`<p>Enregistrez votre travail, puis ouvrez le <a href="${esc(link)}" target="_blank" rel="noopener">lien ${role}</a> dans le navigateur. Choisissez ensuite « Installer l’application » en bas de page.</p>`,[['','Fermer']]);return
+  await ask('Installer l’espace '+role,`<p>Enregistrez votre travail, puis ouvrez <a href="${esc(link)}" target="_blank" rel="noopener">votre espace ${role}</a> dans le navigateur. Choisissez ensuite « Installer l’application » en bas de page.</p>`,[['','Fermer']]);return
  }
  if(PWA){const prompt=PWA;PWA=null;try{await prompt.prompt();if((await prompt.userChoice).outcome==='accepted')return}catch{}}
  ask('Installer Brigade E22 · '+role,`<p>Depuis cette page, ajoutez l’icône de votre espace ${role}.</p><ul>
@@ -3522,18 +3546,16 @@ $('#pwa-inst').onclick=async()=>{
  <li><b>Android · Chrome</b> — ⋮ → Ajouter à l’écran d’accueil → Installer, ou Installer l’application.</li>
  <li><b>Ordinateur · Chrome ou Edge</b> — Utilisez l’icône d’installation dans la barre d’adresse ou cherchez Installer dans le menu du navigateur (Applications dans Edge).</li></ul>
  <p id="offline-status">${esc(offlineStatus)}</p><p>Ouvrez l’icône une première fois en ligne. Vérifiez votre dossier avant de quitter le navigateur. La connexion et les échanges avec la classe nécessitent Internet.</p>
- <p style="text-align:center">${ENV==='production'&&!prof?'<img src="icones/qr-eleves.png" alt="QR code du lien élève" style="width:180px;max-width:60%"><br>':''}<span class="hint">${esc(link)}</span></p>`,[['','Fermer']])
+ <p style="text-align:center">${ENV==='production'?'<img src="icones/qr-eleves.png" alt="QR code de l’application" style="width:180px;max-width:60%"><br>':''}<span class="hint">${esc(location.origin+location.pathname)}</span></p>`,[['','Fermer']])
 };
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(entry.open)entry.close();route();scrollTo(0,0)});
 document.body.dataset.role=ROLE;$('#r-el').classList.toggle('on',ROLE==='el');$('#r-prof').classList.toggle('on',ROLE==='prof');
-if(resumeTeacher)location.replace('?prof');
-else {
+{
 if(!commonEntry&&ROLE==='el'&&!location.hash&&EV.includes(DEV.lastV)&&DEV.lastV!=='accueil'){history.replaceState(null,'','#'+DEV.lastV);setTimeout(()=>toast('Reprise là où vous vous étiez arrêté(e)'),400)}
 document.body.classList.toggle('libre',!!DEV.libre);
 all();tDraw();
 if(commonEntry){
- entry.showModal();
- addEventListener('hashchange',()=>entry.close(),{once:true});
+ openEntry(false);
 }else if(ROLE==='el'&&!S.consent&&location.hash!=='#confidentialite')showInfo();
 try{if(sessionStorage.getItem('dossierE22.fin')){sessionStorage.removeItem('dossierE22.fin');setTimeout(()=>toast('Séance terminée : cet appareil a été effacé'),300)}}catch(e){}
 if(ROLE==='el'&&hasContent(S))histAdd('Ouverture de l\'application').catch(()=>{});
