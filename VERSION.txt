@@ -1,2 +1,2 @@
-2.5-bêta17.21 (24/12/2026) · production · 24/12/2026 15:35
-index.html sha256:a994ca861afd3ff0
+2.5-bêta17.22 (24/12/2026) · production · 24/12/2026 15:55
+index.html sha256:efbe4c94c41fdbff

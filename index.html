@@ -322,6 +322,8 @@ body:has(#entry[open]){overflow:hidden}
 #entry .btn{display:grid;place-items:center;align-content:center;gap:4px;width:100%;min-height:76px;font-size:1.1rem;text-decoration:none;margin:0}
 #entry .btn small{font-size:.875rem;font-weight:400;line-height:1.35}
 #entry details{text-align:left}
+#entry .aides{margin-top:18px;font-size:.9375rem;color:var(--mute)}
+#entry .aides a{display:inline-block;padding:8px 6px;color:var(--wine)}
 #entry details:first-of-type{margin-top:22px}
 #entry summary:after{transition:none}
 #entry :focus-visible{outline:3px solid var(--wine);outline-offset:3px}
@@ -362,6 +364,7 @@ body:has(#entry[open]){overflow:hidden}
  <p><b>iPhone ou iPad</b> — Dans Safari, choisir Partager, puis « Sur l’écran d’accueil ».</p>
  <p><b>Android</b> — Dans le menu de Chrome, choisir « Ajouter à l’écran d’accueil », puis « Installer ».</p>
  <p><b>Ordinateur</b> — Dans Chrome ou Edge, utiliser l’icône d’installation dans la barre d’adresse.</p></details>
+ <nav class="aides" aria-label="Pages d’aide">Aide pour l’E22 : <a href="aide/dossier-e22-cuisine.html">dossier cuisine</a> <a href="aide/dossier-e22-csr.html">dossier CSR</a> <a href="aide/fiche-bilan-competences-e22.html">fiche bilan</a> <a href="aide/oral-e22.html">oral</a></nav>
 </dialog>
 <a class="skip" href="#main">Aller au contenu</a>
 <header>
@@ -841,7 +844,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.21 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.22 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
