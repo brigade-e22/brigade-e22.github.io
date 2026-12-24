@@ -668,13 +668,15 @@ body:has(#entry[open]){overflow:hidden}
   <select id="k-f" aria-label="Filtrer par classe"><option value="">Toutes mes classes</option></select>
   <select id="k-fb" aria-label="Filtrer par spécialité"><option value="">Cuisine et CSR</option><option>Cuisine</option><option>CSR</option></select>
   <select id="k-fn" aria-label="Filtrer par niveau"><option value="">Tous niveaux</option><option>Seconde</option><option>Première</option><option>Terminale</option></select>
-  <select id="k-fe" aria-label="Filtrer par état"><option value="">Tous les élèves</option><option value="corriger">Dossiers à corriger</option><option value="diff">Élèves en difficulté</option><option value="new">Nouvelles modifications</option><option value="zero">Travaux non commencés</option><option value="fini">Dossiers complets</option><option value="retard">En retard sur une échéance</option></select>
+  <select id="k-fe" aria-label="Filtrer par état"><option value="">Tous les élèves</option><option value="corriger">Dossiers à corriger</option><option value="diff">Élèves en difficulté</option><option value="new">Nouvelles modifications</option><option value="zero">Travaux non commencés</option><option value="fini">Dossiers complets</option><option value="retard">En retard sur une échéance</option><option value="inactif7">Rien envoyé depuis 7 jours</option><option value="inactif14">Rien envoyé depuis 14 jours</option></select>
   <select id="k-fp" aria-label="Filtrer par avancement de la rédaction"><option value="">Tout niveau de rédaction</option><option value="0-29">Moins de 30 %</option><option value="30-69">30 à 69 %</option><option value="70-99">70 à 99 %</option><option value="100-100">100 %</option></select>
+  <select id="k-tri" aria-label="Trier les élèves"><option value="">Trier par code</option><option value="ancien">Inactifs d’abord</option><option value="recent">Actifs d’abord</option></select>
   <input id="k-fc" type="search" placeholder="Compétence (ex. C4-2)" aria-label="Filtrer par compétence" style="max-width:190px">
   <input id="k-q" type="search" placeholder="Code ou nom" aria-label="Rechercher un élève" style="max-width:190px">
  </div>
  <div id="k-kan" class="kan" hidden></div>
- <div class="scroll" id="k-tabw"><table class="stack" id="k-tab"><thead><tr><th>Élève</th><th>Classe</th><th>P1</th><th>P2</th><th>P5</th><th>P3</th><th>P4</th><th>Avancement de la rédaction</th><th>Photos</th><th>Suivi</th><th>Modifié / reçu</th><th></th></tr></thead><tbody></tbody></table></div>
+ <div class="scroll" id="k-tabw"><table class="stack" id="k-tab"><thead><tr><th>Élève</th><th>Classe</th><th>P1</th><th>P2</th><th>P5</th><th>P3</th><th>P4</th><th>Avancement de la rédaction</th><th>Photos</th><th>Suivi</th><th>Dernier travail</th><th></th></tr></thead><tbody></tbody></table></div>
+ <p class="hint"><b>Dernier travail</b> : dernière fois que le travail de l’élève a été envoyé en ligne. Un élève qui ouvre son dossier sans rien écrire n’y apparaît pas.</p>
  <p class="hint">🟢 fiche validée par vous · 🔵 soumise · 🟠 brouillon · 🔴 à corriger · ⚪ pas commencée. L'application ne valide jamais une fiche : seule votre décision la valide.</p>
  <details id="k-stats-box" open><summary>Statistiques pédagogiques</summary><div id="k-stats"></div></details>
  <details id="k-crit-box"><summary>Personnaliser les conseils de rédaction (niveau 2)</summary><div id="k-crit"></div></details>
@@ -826,7 +828,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.18 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.19 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
@@ -1934,10 +1936,18 @@ async function addStudent(txt,quiet){
 }
 $('#k-add').onclick=async()=>{const t=$('#k-paste').value.trim();if(!t){toast('Collez d\'abord le dossier d\'un élève');return}if(await addStudent(t))$('#k-paste').value=''};
 $('#k-file').onchange=async e=>{let ok=0;const ko=[];for(const f of e.target.files){if(await addStudent(await f.text(),true))ok++;else ko.push(f.name)}toast(ok+' fichier(s) importé(s)'+(ko.length?' · non reconnu(s) : '+ko.join(', '):''));e.target.value=''};
-['#k-q','#k-fc'].forEach(s=>$(s).oninput=()=>renderClass());['#k-f','#k-fb','#k-fn','#k-fe','#k-fp'].forEach(s=>$(s).onchange=()=>renderClass());
+['#k-q','#k-fc'].forEach(s=>$(s).oninput=()=>renderClass());['#k-f','#k-fb','#k-fn','#k-fe','#k-fp','#k-tri'].forEach(s=>$(s).onchange=()=>renderClass());
+/* bêta17.19 : dernier envoi de travail par l'élève (date déjà connue du serveur, rien de plus n'est enregistré).
+   null = dossier reçu par fichier, date inconnue ; -1 = inscrit (code seul), rien d'écrit. Compte en jours du calendrier. */
+function kJours(x){if(!x.cloud||!x.majT)return null;if(!hasContent({...x.st,p:{...x.st.p,code:'',session:''}}))return -1;const j=t=>new Date(t).setHours(12,0,0,0);return Math.max(0,Math.round((j(Date.now())-j(x.majT))/864e5))}
+function kDernier(x){const n=kJours(x);if(n===null)return`<span class="hint">Dossier importé le</span> ${esc(x.majT?new Date(x.majT).toLocaleDateString('fr-FR'):x.date)}`;if(n<0)return'<b>Rien d’écrit pour l’instant</b>';
+ return`<b>${n?n===1?'Hier':'Il y a '+n+' jours':'Aujourd’hui'}</b><br><span class="hint">${esc(new Date(x.majT).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</span>`}
+const kInactif=(x,j)=>{const n=kJours(x);return n!==null&&(n<0||n>=j)};
+function kTrier(list){const v=$('#k-tri').value;if(!v)return list;const r=x=>{const n=kJours(x);return n===null?null:n<0?0:x.majT};
+ return list.sort((a,b)=>{const A=r(a),B=r(b);return A===null||B===null?(A===null)-(B===null):v==='ancien'?A-B:B-A})}
 function kFiltered(){const q=$('#k-q').value.toLowerCase().trim(),fv=$('#k-f').value,fb=$('#k-fb').value,fn=$('#k-fn').value,fe=$('#k-fe').value,fc=$('#k-fc').value.toLowerCase().trim();
- return CLASS.filter(x=>{if(q&&!(x.nom+' '+nomDe(x)).toLowerCase().includes(q))return false;if(fv&&x.cn!==fv)return false;if(fb&&bacOf(x.st)!==fb)return false;if(fn&&x.st.p.classe!==fn)return false;
-  if(fc&&!x.st.f.some(f=>(f.op||f.libre||'').toLowerCase().includes(fc)))return false;if(fe==='retard'){if(!retards(x,kFlag(x).st).length)return false}else if(fe&&!kFlag(x)[fe])return false;const fp=$('#k-fp').value;if(fp){const[a,b]=fp.split('-').map(Number),p=kFlag(x).pr;if(p<a||p>b)return false}return true})}
+ return kTrier(CLASS.filter(x=>{if(q&&!(x.nom+' '+nomDe(x)).toLowerCase().includes(q))return false;if(fv&&x.cn!==fv)return false;if(fb&&bacOf(x.st)!==fb)return false;if(fn&&x.st.p.classe!==fn)return false;
+  if(fc&&!x.st.f.some(f=>(f.op||f.libre||'').toLowerCase().includes(fc)))return false;if(fe==='retard'){if(!retards(x,kFlag(x).st).length)return false}else if(fe.startsWith('inactif')){if(!kInactif(x,+fe.slice(7)))return false}else if(fe&&!kFlag(x)[fe])return false;const fp=$('#k-fp').value;if(fp){const[a,b]=fp.split('-').map(Number),p=kFlag(x).pr;if(p<a||p>b)return false}return true}))}
 function renderClass(){
  const previous=renderFlags;
  renderFlags=new Map();
@@ -1956,7 +1966,7 @@ function renderClassContent(){
   <td data-l="Avancement de la rédaction" style="min-width:110px"><div class="bar"><i style="width:${fl.pr}%"></i></div>${fl.pr} %${(()=>{const v=kNivAtt(x);return v?`<br><span class="hint" title="${esc(v.manque.length?'Manque : '+v.manque.join(', '):'Tout est fait')}">${esc(v.n)} : ${v.ok}/${v.tot} attendus</span>`:''})()}</td>
   <td>${x.st.f.reduce((n,f)=>n+(f.imgs||[]).length,0)+galAll(x.st).length}${x.st.f.some(f=>(f.imgs||[]).length&&!f.autor)?'<br><span class="hint" style="color:var(--bad)">accord non confirmé</span>':''}</td>
   <td>${(()=>{const rt=retards(x,fl.st),ar=fl.st.filter(s=>s==='ready').length,co=x.rev.fiches.filter(r=>r.com).length,va=fl.st.filter(s=>s==='done').length,or=x.st.oral||[];return`${ar?`<b>${ar} à relire</b><br>`:''}<span class="hint">${co} commentaire${co>1?'s':''} · ${va} validée${va>1?'s':''}</span><br><span class="hint">Oral : ${or.length?or.length+' entraînement'+(or.length>1?'s':'')+', le '+esc(new Date(Math.max(...or.map(o=>o.t))).toLocaleDateString('fr-FR')):'pas encore'}</span>${rt.length?`<br><b style="color:var(--bad)" title="${esc(rt.join('\n'))}">⏰ ${rt.length} retard${rt.length>1?'s':''}</b>`:''}`})()}</td>
-  <td><span class="hint">Modifié :</span> ${esc(x.majT?new Date(x.majT).toLocaleDateString('fr-FR'):x.date)}<br><span class="hint">Reçu :</span> ${esc(x.fetchT?new Date(x.fetchT).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):x.date)}${fl.new?'<br><b style="color:var(--wine)">● modifié</b>':''}${x.rev.sentAt?`<br><span class="hint">${x.lu?'retour lu ✓':'retour non lu'}</span>`:''}</td>
+  <td data-l="Dernier travail">${kDernier(x)}${fl.new&&kJours(x)!==-1?'<br><b style="color:var(--wine)">● modifié</b>':''}${x.rev.sentAt?`<br><span class="hint">${x.lu?'retour lu ✓':'retour non lu'}</span>`:''}</td>
   <td><button class="sm" data-open="${esc(x.uid)}">Relire</button> <button class="ghost sm" data-rm="${esc(x.uid)}">Retirer</button>${x.cloud&&(!x.role||x.role==='responsable')?` <button class="ghost sm" data-nc="${esc(x.uid)}" title="Code secret oublié : en créer un nouveau">🔑 Nouveau code</button>`:''}${kDup(x)?`<br><span class="hint" style="color:var(--bad)">⚠ inscrit plusieurs fois dans cette classe</span>${kBest(x)?' <span class="hint" style="color:var(--ok,green)">✓ dossier le plus complet : à garder</span>':x.cloud&&(!x.role||x.role==='responsable')?` <button class="ghost sm" data-dupdel="${esc(x.uid)}">Supprimer ce doublon</button>`:''}`:''}</td></tr>`}).join(''):`<tr><td colspan="12" class="muted">${CLASS.length?'Aucun élève ne correspond à ces filtres.':'Collez le dossier d\'un élève ci-dessus, ou ajoutez l\'élève d\'exemple pour tester.'}</td></tr>`;
  $$('[data-nc]').forEach(b=>b.onclick=()=>nouveauCode(b.dataset.nc));
  $$('[data-dupdel]').forEach(b=>b.onclick=()=>supprDoublon(b.dataset.dupdel));
