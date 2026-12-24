@@ -739,7 +739,7 @@ body:has(#entry[open]){overflow:hidden}
 <!-- ===================== CONFIDENTIALITÉ ===================== -->
 <section data-v="admin" class="band"><div class="wrap">
  <h2>Administration du service</h2>
- <p class="lead">Statistiques techniques <b>agrégées</b> : aucun nom d'élève, aucun contenu de dossier, aucune photo n'est affiché ici.</p>
+ <p class="lead">Les professeurs, leurs classes et l’état du service : aucun nom d'élève, aucun contenu de dossier, aucune photo n'est affiché ici.</p>
  <div id="ad-box"><p class="hint">Connectez-vous d'abord dans « Suivi de classe » avec un compte administrateur.</p></div>
 </div></section>
 <section data-v="confidentialite" class="band"><div class="wrap">
@@ -828,7 +828,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.19 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.20 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
@@ -1939,9 +1939,10 @@ $('#k-file').onchange=async e=>{let ok=0;const ko=[];for(const f of e.target.fil
 ['#k-q','#k-fc'].forEach(s=>$(s).oninput=()=>renderClass());['#k-f','#k-fb','#k-fn','#k-fe','#k-fp','#k-tri'].forEach(s=>$(s).onchange=()=>renderClass());
 /* bêta17.19 : dernier envoi de travail par l'élève (date déjà connue du serveur, rien de plus n'est enregistré).
    null = dossier reçu par fichier, date inconnue ; -1 = inscrit (code seul), rien d'écrit. Compte en jours du calendrier. */
-function kJours(x){if(!x.cloud||!x.majT)return null;if(!hasContent({...x.st,p:{...x.st.p,code:'',session:''}}))return -1;const j=t=>new Date(t).setHours(12,0,0,0);return Math.max(0,Math.round((j(Date.now())-j(x.majT))/864e5))}
+const joursDepuis=t=>{const j=t=>new Date(t).setHours(12,0,0,0);return Math.max(0,Math.round((j(Date.now())-j(t))/864e5))},ilYA=n=>n?n===1?'Hier':'Il y a '+n+' jours':'Aujourd’hui';
+function kJours(x){if(!x.cloud||!x.majT)return null;if(!hasContent({...x.st,p:{...x.st.p,code:'',session:''}}))return -1;return joursDepuis(x.majT)}
 function kDernier(x){const n=kJours(x);if(n===null)return`<span class="hint">Dossier importé le</span> ${esc(x.majT?new Date(x.majT).toLocaleDateString('fr-FR'):x.date)}`;if(n<0)return'<b>Rien d’écrit pour l’instant</b>';
- return`<b>${n?n===1?'Hier':'Il y a '+n+' jours':'Aujourd’hui'}</b><br><span class="hint">${esc(new Date(x.majT).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</span>`}
+ return`<b>${ilYA(n)}</b><br><span class="hint">${esc(new Date(x.majT).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</span>`}
 const kInactif=(x,j)=>{const n=kJours(x);return n!==null&&(n<0||n>=j)};
 function kTrier(list){const v=$('#k-tri').value;if(!v)return list;const r=x=>{const n=kJours(x);return n===null?null:n<0?0:x.majT};
  return list.sort((a,b)=>{const A=r(a),B=r(b);return A===null||B===null?(A===null)-(B===null):v==='ancien'?A-B:B-A})}
@@ -3329,15 +3330,20 @@ function adRes(s){const L=s.limites||{},lim=(k,d)=>+L[k]||d;return[
  ['Fichiers (photos dans Storage)',+s.fichiers_octets,lim('limite_stockage_mo',1024)*1048576,moA],
  ['Utilisateurs actifs sur 30 jours',+s.utilisateurs_actifs_30j,lim('limite_mau',50000),n=>(+n||0).toLocaleString('fr-FR')]].map(([l,v,m,f])=>({l,v,m,f,p:m?Math.round(v/m*1000)/10:0}))}
 async function alerteAdmin(){try{const c=await sb();const r=await c.rpc('stats_admin');if(r.error)return;const a=adRes(r.data).filter(x=>x.p>=70);if(a.length)toast('⚠ Administration : '+a.map(x=>x.l+' '+x.p.toLocaleString('fr-FR')+' %').join(' · '))}catch(e){}}
+/* bêta17.20 : vue générale des professeurs et des classes (sql/16). Le serveur vérifie le droit d'administrateur. */
+function adVue(L){const quand=t=>{const n=Date.parse(t||'');return n?`<b>${ilYA(joursDepuis(n))}</b><br><span class="hint">${esc(new Date(n).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</span>`:'<span class="hint">Jamais</span>'};
+ const N=(n,m)=>`${+n||0} ${m}${+n>1?'s':''}`,cl=L.flatMap(p=>p.classes||[]);
+ return`<h3>Professeurs et classes</h3><p class="hint">${N(L.length,'professeur')} · ${N(cl.length,'classe')} · ${N(cl.reduce((a,c)=>a+(+c.dossiers||0),0),'dossier')}. La dernière activité d'un professeur est connue à une heure près environ.</p>
+ <div class="scroll"><table class="stack" id="ad-vue"><thead><tr><th>Professeur</th><th>Dernière activité</th><th>Classes</th></tr></thead><tbody>${[...L].sort((a,b)=>(Date.parse(b.activite||'')||0)-(Date.parse(a.activite||'')||0)).map(p=>`<tr><td data-l="Professeur"><b style="overflow-wrap:anywhere">${esc(p.email||'(sans adresse)')}</b>${p.etablissement?`<br><span class="hint">${esc(p.etablissement)}</span>`:''}${p.actif===false?'<br><b style="color:var(--bad)">Compte désactivé</b>':''}</td><td data-l="Activité">${quand(p.activite)}</td><td data-l="Classes">${(p.classes||[]).map(c=>`<div style="margin-bottom:8px"><b>${esc(c.nom)}</b> · ${N(c.dossiers,'dossier')}<br><span class="hint">${c.dernier?`${+c.actifs_7j||0} sur ${+c.dossiers||0} au travail ces 7 derniers jours · dernier envoi : ${esc(ilYA(joursDepuis(Date.parse(c.dernier))).toLowerCase())}`:'aucun travail reçu'}</span></div>`).join('')||'<span class="hint">Aucune classe</span>'}</td></tr>`).join('')}</tbody></table></div>`}
 async function renderAdmin(){const box=$('#ad-box');
  if(!KC.user||!KC.admin){box.innerHTML='<p class="hint">Réservé aux administrateurs. Connectez-vous dans « Suivi de classe » avec un compte désigné administrateur dans l\'éditeur SQL de Supabase : <code>select public.ajouter_admin(\'adresse@exemple.fr\');</code></p>';return}
  box.innerHTML='<p class="hint">Chargement des statistiques…</p>';
- let s,ms;try{const c=await sb();const t=performance.now();const r=await c.rpc('stats_admin');ms=Math.round(performance.now()-t);if(r.error)throw r.error;s=r.data}
+ let s,ms,vue='';try{const c=await sb();const v=await c.rpc('apercu_admin');vue=v.error?'<div class="tip">La vue des professeurs et des classes n’est pas encore activée sur la base.</div>':adVue(Array.isArray(v.data)?v.data:[]);const t=performance.now();const r=await c.rpc('stats_admin');ms=Math.round(performance.now()-t);if(r.error)throw r.error;s=r.data}
  catch(e){box.innerHTML=`<div class="alerte"><b>Statistiques indisponibles.</b> ${esc(msgErr(e))}<br><span class="hint">La base a-t-elle reçu le script sql/04-montee-en-charge.sql ?</span></div>`;return}
  const res=adRes(s),al=res.filter(x=>x.p>=70),L=s.limites||{},n=v=>(+v||0).toLocaleString('fr-FR');
  const parD=+s.dossiers?(+s.fichiers_octets+ +s.photos_en_base_octets)/+s.dossiers:0;
  const err=o=>Object.keys(o||{}).length?Object.entries(o).map(([k,v])=>`${esc(k)} : ${n(v)}`).join(' · '):'aucune';
- box.innerHTML=`${al.length?al.map(a=>`<div class="alerte"><b>${esc(NIVL[NIVA(a.p)])}</b> — ${esc(a.l)} : ${a.p.toLocaleString('fr-FR')} % de la limite configurée.</div>`).join(''):'<div class="tip">Aucune ressource n\'atteint 70 % des limites configurées.</div>'}
+ box.innerHTML=`${vue}<h3>État général</h3>${al.length?al.map(a=>`<div class="alerte"><b>${esc(NIVL[NIVA(a.p)])}</b> — ${esc(a.l)} : ${a.p.toLocaleString('fr-FR')} % de la limite configurée.</div>`).join(''):'<div class="tip">Aucune ressource n\'atteint 70 % des limites configurées.</div>'}
  <h3>Ressources</h3>${res.map(x=>`<div style="margin:10px 0"><b>${esc(x.l)}</b> · ${esc(x.f(x.v))} sur ${esc(x.f(x.m))} (${x.p.toLocaleString('fr-FR')} %)<div class="gauge n${NIVA(x.p)}" role="progressbar" aria-label="${esc(x.l)}" aria-valuenow="${Math.min(100,x.p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(100,x.p)}%"></i></div></div>`).join('')}
  <p class="hint">Bande passante sortante : elle n'est pas mesurable depuis l'application. Consultez Supabase → <i>Organization → Usage</i> (limite configurée : ${n(L.limite_sortie_go||5)} Go par mois).</p>
  <h3>Utilisation</h3><div class="stat">

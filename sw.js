@@ -1,5 +1,5 @@
 /* Brigade E22 · service worker · application conçue par Mohamed Idhamou */
-const V = 'brigade-e22-v2.5-56'; /* construire.py : « test » retiré en production */
+const V = 'brigade-e22-v2.5-58'; /* construire.py : « test » retiré en production */
 const COEUR = ['./', './index.html', './manifest.webmanifest', './manifest-prof.webmanifest', './icones/icone-180.png', './icones/icone-192.png', './icones/icone-512.png', './icones/logo.png', './icones/logo-entete.png', './icones/polices/inter.woff2', './icones/polices/dm.woff2'];
 // beta2 : bibliothèques PDF gardées dès l'installation (PDF possible en mode avion) ; un échec du CDN ne bloque pas l'installation
 // bêta17.2 : bibliothèques PDF servies avec l'application ; supabase et tableur restent hors cache (chargés en ligne seulement).
@@ -9,7 +9,7 @@ const assets = new Set(COEUR.map(scopeURL));
 const version = /^(.+)-v\d+\.\d+-\d+$/;
 const family = V.match(version)[1];
 
-const expectedVersion = "2.5-b\u00eata17.19 (24/12/2026)"; // renseignée à la construction
+const expectedVersion = "2.5-b\u00eata17.20 (24/12/2026)"; // renseignée à la construction
 async function installShell() {
   let shellVersion;
   const cache = await caches.open(V);
