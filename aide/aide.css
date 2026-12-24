@@ -1,0 +1,19 @@
+/* Brigade E22 · pages d'aide publiques (mêmes couleurs et polices que l'application) */
+@font-face{font-family:Inter;src:url('../icones/polices/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"DM Serif Display";src:url('../icones/polices/dm.woff2') format('woff2');font-weight:400;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1420);--ink:light-dark(#1c1416,#f4ecee);--mute:light-dark(#5b6472,#a9b4c4);--link:light-dark(#1f4e8c,#7fb0f0);--on:light-dark(#fff,#101522);--panel:light-dark(#eef3fa,#16202f);--line:light-dark(#d5e0ef,#2a3a52)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif}
+a{color:var(--link)}a:focus-visible{outline:3px solid #f2a900;outline-offset:3px}
+.wrap{max-width:760px;margin:auto;padding:0 20px}
+header{background:#1f4e8c;color:#fff}header .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px}
+header img{border-radius:10px;display:block}header a{color:#fff;font-weight:600;text-decoration:none}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px);margin:44px 0 16px}h2{font-size:28px;margin:48px 0 12px}h3{font-size:18px;margin:28px 0 6px}
+.intro{font-size:19px}.date,.note{color:var(--mute);font-size:15px}
+li{margin:6px 0}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+blockquote{margin:16px 0;padding:16px 20px;background:var(--panel);border-radius:10px}blockquote p{margin:0 0 10px}blockquote p:last-child{margin:0}
+.app{background:var(--panel);border-radius:14px;padding:24px;margin:52px 0 32px}.app h2{margin-top:0}
+.btn{display:inline-block;background:var(--link);color:var(--on);padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;color:var(--mute);font-size:15px}
