@@ -828,7 +828,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.16 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.17 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
@@ -3496,7 +3496,9 @@ function hasSavedSession(role){
  try{return !!JSON.parse(localStorage.getItem('dossierE22.auth.'+role))?.user?.id}catch{return false}
 }
 /* La page d'accueil s'ouvre à chaque arrivée par le lien principal, même si l'appareil a déjà servi. Les liens directs (?prof, ?classe, #section) la passent. */
-const commonEntry=!location.search&&!location.hash;
+/* Un favori ou l'historique peut garder #profil ou #accueil : l'arrivée passe quand même par l'accueil. Seule une actualisation reste sur la page en cours. */
+const arrivee=(performance.getEntriesByType('navigation')[0]?.type||'navigate')==='navigate';
+const commonEntry=!location.search&&(!location.hash||arrivee&&location.hash!=='#confidentialite');
 const entry=$('#entry'),resumeV=DEV.lastV;let entryInApp=false;
 const knownStudent=()=>!!(S.consent||S.cloud||hasContent(S)||hasSavedSession('el'));
 function openEntry(inApp){entryInApp=inApp;
@@ -3508,7 +3510,7 @@ $('#a-home').onclick=()=>openEntry(true);
 $('#entry-prof').onclick=e=>{if(ROLE==='prof'){e.preventDefault();entry.close()}};
 $('#entry-student').onclick=()=>{entry.close();
  if(ROLE==='prof')setRole('el');
- else if(!entryInApp&&S.consent){const v=EV.includes(resumeV)?resumeV:'accueil';location.hash=v;if(v!=='accueil')toast('Reprise là où vous vous étiez arrêté(e)')}
+ else if(!entryInApp&&S.consent){const h=location.hash.slice(1),v=EV.includes(h)?h:EV.includes(resumeV)?resumeV:'accueil';if(h===v)route();else location.hash=v;if(v!=='accueil')toast('Reprise là où vous vous étiez arrêté(e)')}
  if(!S.consent){$('#entry-back').hidden=false;showInfo()}};
 
 const PROF_URL=/[?&](prof|invite)\b/.test(location.search);let ROLE=PROF_URL?'prof':'el';try{localStorage.removeItem(RKEY)}catch(e){}
@@ -3565,6 +3567,10 @@ async function registerApp(){
   const status=()=>setOfflineStatus(reg.waiting?'Mise à jour prête. Terminez et sauvegardez votre travail avant de fermer toutes les fenêtres de Brigade E22.':reg.active?'Application disponible hors connexion sur cet appareil.':reg.installing?'Préparation du mode hors connexion…':unavailable);
   const watch=()=>{reg.installing?.addEventListener('statechange',status);status()};
   reg.addEventListener('updatefound',watch);watch();
+  // Nouvelle version prête pendant que l'accueil est affiché : on la montre tout de suite. Jamais pendant un travail.
+  navigator.serviceWorker.addEventListener('controllerchange',async()=>{const libre=()=>entry.open&&!entryInApp;if(!libre())return;
+   const v=await fetch('VERSION.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');
+   if(libre()&&/^\d+\.\d+-bêta/.test(v)&&!v.startsWith(APP_VERSION))location.replace(location.pathname)});
   navigator.serviceWorker.ready.then(status);
   addEventListener('online',()=>reg.update().catch(()=>{}))
  }catch{setOfflineStatus(unavailable)}
