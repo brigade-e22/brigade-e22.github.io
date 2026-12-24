@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Brigade E22 · Dossier professionnel",
   "short_name": "Brigade E22",
   "description": "Dossier professionnel E22, Bac Pro Cuisine et CSR. Application conçue par Mohamed Idhamou.",
@@ -23,6 +24,10 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Mon profil",
+      "url": "./#profil"
+    },
     {
       "name": "Espace professeur",
       "url": "./?prof",
