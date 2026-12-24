@@ -15,6 +15,7 @@ if(/[?&](prof|invite)\b/.test(location.search)){document.getElementById('manif')
 <title>Dossier E22 Bac Pro Cuisine et CSR | Brigade E22</title>
 <meta name="description" content="Application pour préparer le dossier professionnel et l’oral de l’épreuve E22 en bac pro Cuisine ou CSR : fiches bilan guidées, photos, export PDF.">
 <link rel="canonical" href="https://brigade-e22.forge.apps.education.fr/dossier-e22/">
+<meta name="google-site-verification" content="iHh8QK1ew25rgHhd5KvHXdcvVsBuoaFP9ybv5TBMzgQ">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Brigade E22">
@@ -844,7 +845,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='dossierE22.v1',RKEY='dossierE22.role',CKEY='dossierE22.classe';
 const AUTEUR='Mohamed Idhamou';
 const REPLI=false;
-const APP_VERSION='2.5-bêta17.22 (24/12/2026)',DKEY='dossierE22.appareil';
+const APP_VERSION='2.5-bêta17.23 (24/12/2026)',DKEY='dossierE22.appareil';
 /* Réglages propres à cet appareil (taille du texte, lecture facile, ordinateur partagé) */
 let DEV={};try{DEV=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
